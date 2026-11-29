@@ -1,0 +1,16 @@
+@using MoldeMVC_Core.Models
+@model Aeronave
+
+<dl class="row">
+    <dt class="col-sm-3">Matrícula</dt>
+    <dd class="col-sm-9">@Model.Matricula</dd>
+
+    <dt class="col-sm-3">Modelo</dt>
+    <dd class="col-sm-9">@Model.Modelo.Fabricante @Model.Modelo.Nombre</dd>
+
+    <dt class="col-sm-3">Capacidad</dt>
+    <dd class="col-sm-9">@Model.Modelo.CapacidadAsientos asientos</dd>
+
+    <dt class="col-sm-3">Estado</dt>
+    <dd class="col-sm-9">@Model.Estado</dd>
+</dl>

@@ -1,0 +1,41 @@
+@using MoldeMVC_Core.Models
+@model Compra
+
+@{
+    ViewData["Title"] = "Crear compra";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Crear compra</h2>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-horizontal col-md-6">
+        <hr />
+        @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+
+        <div class="mb-3">
+            <label class="form-label" for="reservaId">Reserva</label>
+            @Html.DropDownList("reservaId", (SelectList)ViewBag.Reservas, "-- Seleccione --", new { @class = "form-select", required = "required" })
+        </div>
+
+        <p class="small text-secondary mb-3">El importe se calcula con la suma de los tramos de la reserva.</p>
+
+        <div class="mb-3">
+            <label class="form-label" for="estado">Estado</label>
+            @Html.DropDownList("estado", (SelectList)ViewBag.Estados, new { @class = "form-select" })
+        </div>
+
+        <input type="submit" value="Crear" class="btn btn-dark" />
+    </div>
+}
+
+<div class="mt-3">
+    @Html.ActionLink("Volver a la lista", "Index")
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

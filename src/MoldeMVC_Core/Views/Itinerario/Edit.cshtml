@@ -1,0 +1,58 @@
+@using MoldeMVC_Core.Models
+@model Itinerario
+
+@{
+    ViewData["Title"] = "Editar itinerario";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom border-warning border-2">
+    <div>
+        <span class="badge bg-warning text-dark mb-1">Mantenimiento de Operaciones</span>
+        <h2 class="h3 mb-0 text-dark font-weight-bold">
+            Editar Itinerario:
+            <span class="text-warning bg-dark px-2 py-1 rounded font-monospace">@Model.Referencia</span>
+        </h2>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        &larr; Volver a la lista
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-body p-4">
+                <form asp-action="Edit" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger small mb-3" role="alert"></div>
+
+                    <div class="alert alert-light border small text-muted mb-4" role="alert">
+                        <strong>Nota:</strong> La referencia no se modifica. Los tramos se agregan o quitan desde la pantalla de Detalles.
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" for="nombre">Nombre <span class="text-danger">*</span></label>
+                        <input type="text" name="nombre" id="nombre" class="form-control" value="@Model.Nombre" maxlength="150" required />
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold" for="estado">Estado <span class="text-danger">*</span></label>
+                        @Html.DropDownList("estado", (SelectList)ViewBag.Estados, new { @class = "form-select", required = "required" })
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-dark px-4">Guardar Cambios</button>
+                        <a asp-action="Index" class="btn btn-light border px-4">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

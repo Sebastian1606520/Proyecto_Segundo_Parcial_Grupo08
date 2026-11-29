@@ -1,0 +1,50 @@
+@using MoldeMVC_Core.Models
+@model IEnumerable<DatosEmisor>
+
+@{
+    ViewData["Title"] = "Datos del emisor";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Datos del emisor</h2>
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger small" role="alert">@TempData["Error"]</div>
+}
+@if (TempData["Exito"] != null)
+{
+    <div class="alert alert-success small" role="status">@TempData["Exito"]</div>
+}
+@if (ViewBag.PuedeCrear)
+{
+    <p>@Html.ActionLink("Registrar emisor", "Create")</p>
+}
+<table class="table">
+    <tr>
+        <th>Nombre comercial</th>
+        <th>Identificación</th>
+        <th>Dirección</th>
+        <th></th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.NombreComercial</td>
+            <td>@item.Identificacion</td>
+            <td>@item.Direccion</td>
+            <td>
+                @if (ViewBag.PuedeEditar)
+                {
+                    @Html.ActionLink("Editar", "Edit", new { id = item.Id }) <text>|</text>
+                }
+                @Html.ActionLink("Detalles", "Details", new { id = item.Id })
+                @if (ViewBag.PuedeEliminar)
+                {
+                    <text>|</text> @Html.ActionLink("Eliminar", "Delete", new { id = item.Id })
+                }
+            </td>
+        </tr>
+    }
+
+</table>

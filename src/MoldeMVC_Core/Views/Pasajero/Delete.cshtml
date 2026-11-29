@@ -1,0 +1,25 @@
+@using MoldeMVC_Core.Models
+@model Pasajero
+
+@{
+    ViewData["Title"] = "Eliminar pasajero";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Eliminar pasajero</h2>
+
+<h3>¿Seguro que desea eliminar este pasajero?</h3>
+<div>
+    <hr />
+    <partial name="_DatosPasajero" model="Model" />
+
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.Id" />
+        <div class="form-actions no-color">
+            <input type="submit" value="Eliminar" class="btn btn-danger" /> |
+            @Html.ActionLink("Volver a la lista", "Index")
+        </div>
+    }
+</div>

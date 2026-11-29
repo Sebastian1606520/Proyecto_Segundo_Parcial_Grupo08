@@ -1,4 +1,4 @@
-﻿namespace MoldeMVC_Core.Models
+namespace MoldeMVC_Core.Models
 {
     public class MongoDbSettings
     {

@@ -1,0 +1,25 @@
+@using MoldeMVC_Core.Models
+@model Catalogo
+
+<dl class="row">
+    <dt class="col-sm-3">Tipo</dt>
+    <dd class="col-sm-9">@Model.Tipo</dd>
+
+    <dt class="col-sm-3">Código</dt>
+    <dd class="col-sm-9">@Model.Codigo</dd>
+
+    <dt class="col-sm-3">Descripción</dt>
+    <dd class="col-sm-9">@Model.Descripcion</dd>
+
+    <dt class="col-sm-3">Activo</dt>
+    <dd class="col-sm-9">@(Model.Activo == null && Model.Activa == null ? "—" : (Model.Activo ?? Model.Activa) == true ? "Sí" : "No")</dd>
+
+    <dt class="col-sm-3">Ocupa inventario</dt>
+    <dd class="col-sm-9">@(Model.OcupaInventario == null ? "—" : Model.OcupaInventario == true ? "Sí" : "No")</dd>
+
+    <dt class="col-sm-3">Longitud del número</dt>
+    <dd class="col-sm-9">@(Model.LongitudNumero?.ToString() ?? "—")</dd>
+
+    <dt class="col-sm-3">Longitud del código de seguridad</dt>
+    <dd class="col-sm-9">@(Model.LongitudCodigoSeguridad?.ToString() ?? "—")</dd>
+</dl>

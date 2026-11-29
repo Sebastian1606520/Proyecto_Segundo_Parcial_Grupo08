@@ -1,0 +1,285 @@
+@using MoldeMVC_Core.Models
+@model Reserva
+@{
+    ViewData["Title"] = "Check-in";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+}
+
+<style>
+    .checkin-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 0.75rem;
+        background: #ffffff;
+    }
+
+    .checkin-card-header {
+        background-color: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        border-top-left-radius: 0.75rem;
+        border-top-right-radius: 0.75rem;
+        padding: 0.85rem 1.25rem;
+    }
+
+    .paso-numero {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.6rem;
+        height: 1.6rem;
+        border-radius: 50%;
+        background-color: #0f172a;
+        color: #f59e0b;
+        font-weight: 700;
+        font-size: 0.8rem;
+        margin-right: 0.5rem;
+    }
+
+    .seat-badge {
+        display: inline-block;
+        min-width: 2.6rem;
+        text-align: center;
+        font-weight: 700;
+        border-radius: 6px;
+        padding: 4px 8px;
+        font-size: 0.85rem;
+        background-color: #881337;
+        color: #ffffff;
+    }
+
+    .eleg-badge {
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.3rem 0.6rem;
+        border-radius: 0.4rem;
+        display: inline-block;
+    }
+
+    .eleg-si {
+        background-color: #d1fae5;
+        color: #065f46;
+        border: 1px solid #6ee7b7;
+    }
+
+    .eleg-registrado {
+        background-color: #0f172a;
+        color: #ffffff;
+    }
+
+    .eleg-espera {
+        background-color: #fef3c7;
+        color: #78350f;
+        border: 1px solid #fcd34d;
+    }
+
+    .eleg-no {
+        background-color: #f1f5f9;
+        color: #64748b;
+        border: 1px solid #e2e8f0;
+    }
+</style>
+
+<main class="container py-5">
+
+    <!-- Encabezado corporativo -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-3 border-bottom border-light-subtle gap-3">
+        <div>
+            <span class="badge bg-dark text-warning px-3 py-2 text-uppercase fw-semibold mb-2" style="letter-spacing: 1px; font-size: 0.75rem;">
+                Aerolínea VIP &middot; Pantalla 15
+            </span>
+            <h2 class="h3 fw-bold text-dark mb-1">Check-in</h2>
+            <p class="text-secondary small mb-0">
+                Registre el check-in de los pasajeros de una reserva pagada. Se habilita 48 horas antes de cada vuelo y cierra 90 minutos antes de la salida.
+            </p>
+        </div>
+        <a href="@Url.Action("MisReservas", "Reserva")" class="btn btn-outline-secondary btn-sm px-3 py-2 fw-semibold">
+            &larr; Mis reservas
+        </a>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger py-2 px-3 mb-4 small rounded-3 border-0 shadow-sm d-flex align-items-center gap-2" role="alert">
+            <span>&#9888;</span>
+            <span>@TempData["Error"]</span>
+        </div>
+    }
+    @if (TempData["Exito"] != null)
+    {
+        <div class="alert alert-success py-2 px-3 mb-4 small rounded-3 border-0 shadow-sm d-flex align-items-center gap-2" role="alert">
+            <span>&#10003;</span>
+            <span>@TempData["Exito"]</span>
+        </div>
+    }
+
+    <!-- Paso 1: Localizar reserva -->
+    <div class="checkin-card shadow-sm mb-4">
+        <div class="checkin-card-header">
+            <span class="paso-numero">1</span>
+            <span class="fw-bold text-dark small text-uppercase" style="letter-spacing: 0.5px;">Localizar reserva</span>
+        </div>
+        <form id="formBuscar" action="@Url.Action("Index", "CheckIn")" method="get" class="p-4" novalidate>
+            <div class="row g-3 align-items-start">
+                <div class="col-12 col-md-5">
+                    <label for="codigo" class="form-label small fw-semibold text-secondary mb-1">
+                        Código de reserva <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" id="codigo" name="codigo" class="form-control py-2 text-uppercase" value="@ViewBag.Codigo"
+                           placeholder="RV00000000" maxlength="10" aria-describedby="errorCodigo" />
+                    <small id="errorCodigo" class="text-danger d-none" role="alert" style="font-size: 0.8rem;">
+                        &#9888; Use el formato RV seguido de 8 dígitos.
+                    </small>
+                </div>
+                <div class="col-12 col-md-5">
+                    <label for="documento" class="form-label small fw-semibold text-secondary mb-1">
+                        Número de documento del pasajero <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" id="documento" name="documento" class="form-control py-2" value="@ViewBag.Documento"
+                           placeholder="Cédula o pasaporte" maxlength="20" aria-describedby="errorDocumento" />
+                    <small id="errorDocumento" class="text-danger d-none" role="alert" style="font-size: 0.8rem;">
+                        &#9888; El documento debe tener entre 5 y 20 caracteres.
+                    </small>
+                </div>
+                <div class="col-12 col-md-2 d-grid" style="padding-top: 1.75rem;">
+                    <button type="submit" id="btnBuscar" class="btn btn-dark py-2 fw-semibold">Iniciar check-in</button>
+                </div>
+            </div>
+
+            @if (ViewBag.ErrorBusqueda != null)
+            {
+                <div class="alert alert-light border small text-secondary mt-3 mb-0" role="alert">
+                    <strong class="text-dark">&#9432;</strong> @ViewBag.ErrorBusqueda
+                </div>
+            }
+        </form>
+    </div>
+
+    <!-- Paso 2: Pasajeros y tramos -->
+    @if (Model != null)
+    {
+        <form id="formCheckIn" action="@Url.Action("Index", "CheckIn")" method="post" novalidate>
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="codigo" value="@ViewBag.Codigo" />
+            <input type="hidden" name="documento" value="@ViewBag.Documento" />
+
+            <div class="checkin-card shadow-sm mb-4">
+                <div class="checkin-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <span class="paso-numero">2</span>
+                        <span class="fw-bold text-dark small text-uppercase" style="letter-spacing: 0.5px;">Pasajeros de la reserva @Model.Codigo</span>
+                    </div>
+                    <span class="badge bg-light text-secondary border small">
+                        @ViewBag.Elegibles @(ViewBag.Elegibles == 1 ? "registro elegible" : "registros elegibles")
+                    </span>
+                </div>
+
+                <!-- Tabla (escritorio y tableta) -->
+                <div class="table-responsive d-none d-md-block">
+                    <table class="table align-middle mb-0" style="font-size: 0.9rem;">
+                        <thead class="table-light small text-secondary">
+                            <tr>
+                                <th class="ps-4" style="width: 3rem;">
+                                    @if (ViewBag.Elegibles > 0)
+                                    {
+                                        <input type="checkbox" class="form-check-input" id="seleccionarTodos" aria-label="Seleccionar todos los elegibles" />
+                                    }
+                                </th>
+                                <th>Pasajero</th>
+                                <th>Vuelo</th>
+                                <th>Ruta</th>
+                                <th>Fecha y hora</th>
+                                <th class="text-center">Asiento</th>
+                                <th>Elegibilidad</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (Asignacion a in ViewBag.Asignaciones)
+                            {
+
+                                <tr>
+                                    <td class="ps-4">
+                                        @if (a.EsElegible)
+                                        {
+                                            <input type="checkbox" class="form-check-input chk-asignacion" name="asignaciones" value="@a.Id" id="asig_@(a.Id)" />
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">&mdash;</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <label for="asig_@(a.Id)" class="fw-semibold text-dark mb-0">@ViewBag.Pasajeros[a.PasajeroId].Nombres @ViewBag.Pasajeros[a.PasajeroId].Apellidos</label>
+                                        <small class="d-block text-muted">@ViewBag.Pasajeros[a.PasajeroId].TipoDocumento.Codigo @ViewBag.Pasajeros[a.PasajeroId].NumeroDocumento</small>
+                                    </td>
+                                    <td class="small">@ViewBag.Vuelos[a.VueloId].CodigoVuelo</td>
+                                    <td>
+                                        @ViewBag.Vuelos[a.VueloId].CiudadOrigen &rarr; @ViewBag.Vuelos[a.VueloId].CiudadDestino
+                                    </td>
+                                    <td class="small">
+                                        @ViewBag.Vuelos[a.VueloId].FechaOperacion.ToString("dd/MM/yyyy")<br />
+                                        <span class="text-muted">Salida @ViewBag.Vuelos[a.VueloId].HoraSalida.ToString(@"hh\:mm")</span>
+                                    </td>
+                                    <td class="text-center"><span class="seat-badge">@(ViewBag.CodigosAsiento[a.Id!])</span></td>
+                                    <td><span class="eleg-badge @a.ClaseElegibilidad">@(a.EsElegible ? "Elegible" : a.Elegibilidad)</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Tarjetas (móvil) -->
+                <div class="d-md-none p-3 d-flex flex-column gap-3">
+                    @foreach (Asignacion a in ViewBag.Asignaciones)
+                    {
+
+                        <div class="border rounded-3 p-3">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    <div class="fw-semibold text-dark">@ViewBag.Pasajeros[a.PasajeroId].Nombres @ViewBag.Pasajeros[a.PasajeroId].Apellidos</div>
+                                    <small class="text-muted">@ViewBag.Vuelos[a.VueloId].CodigoVuelo &middot; @ViewBag.Vuelos[a.VueloId].FechaOperacion.ToString("dd/MM/yyyy") @ViewBag.Vuelos[a.VueloId].HoraSalida.ToString(@"hh\:mm")</small>
+                                </div>
+                                <span class="seat-badge">@(ViewBag.CodigosAsiento[a.Id!])</span>
+                            </div>
+                            <div class="small mb-2">@ViewBag.Vuelos[a.VueloId].CiudadOrigen &rarr; @ViewBag.Vuelos[a.VueloId].CiudadDestino</div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="eleg-badge @a.ClaseElegibilidad">@(a.EsElegible ? "Elegible" : a.Elegibilidad)</span>
+                                @if (a.EsElegible)
+                                {
+                                    <div class="form-check mb-0">
+                                        <input type="checkbox" class="form-check-input chk-movil" data-asignacion="@a.Id" id="asigm_@(a.Id)" />
+                                        <label class="form-check-label small" for="asigm_@(a.Id)">Registrar</label>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="p-4 border-top">
+                    <small id="errorSeleccion" class="text-danger d-none d-block mb-2" role="alert" style="font-size: 0.8rem;">
+                        &#9888; Seleccione al menos un pasajero para registrar el check-in.
+                    </small>
+                    <div class="d-flex flex-wrap gap-2">
+                        @if (ViewBag.Elegibles > 0)
+                        {
+                            <button type="submit" id="btnConfirmar" class="btn btn-dark px-4 py-2 fw-semibold">Confirmar</button>
+                        }
+                        <a href="@Url.Action("Index", "CheckIn", new { codigo = ViewBag.Codigo, documento = ViewBag.Documento })" class="btn btn-outline-secondary px-4 py-2">
+                            Consultar estado
+                        </a>
+                    </div>
+                    @if (ViewBag.Elegibles == 0)
+                    {
+                        <p class="small text-secondary mt-3 mb-0">
+                            &#9432; En este momento no hay pasajeros con check-in disponible. El check-in solo puede completarse para reservas pagadas y dentro de su ventana horaria.
+                        </p>
+                    }
+                </div>
+            </div>
+        </form>
+    }
+</main>
+
+@section Scripts {
+    <script src="~/js/checkin-index.js" asp-append-version="true"></script>
+}

@@ -1,27 +1,39 @@
-﻿using System.ComponentModel.DataAnnotations;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 
 namespace MoldeMVC_Core.Models
 {
     [BsonIgnoreExtraElements]
-    public class Aeronave
+    public partial class Aeronave
     {
-        [Key]
         [BsonId]
         [BsonRepresentation(BsonType.ObjectId)]
-        public string _id { get; set; } = default!;
-        public int idSql { get; set; } = default!;
-        public string matricula { get; set; } = default!;
-        public string estado { get; set; } = default!;
-        public List<AsientoAeronave> asientos { get; set; } = new();
+        public string? Id { get; set; }
+        public int IdSql { get; set; }
+        public string Matricula { get; set; } = null!;
+        public string Estado { get; set; } = "DISPONIBLE";
+
+        public ModeloAeronave Modelo { get; set; } = new();
+        public List<Asiento> Asientos { get; set; } = new();
     }
 
     [BsonIgnoreExtraElements]
-    public class AsientoAeronave
+    public class ModeloAeronave
     {
-        public int numeroAsiento { get; set; } = default!;
-        public string codigo { get; set; } = default!;
-        public string ubicacion { get; set; } = default!;
+        public int IdSql { get; set; }
+        public string Fabricante { get; set; } = null!;
+        public string Nombre { get; set; } = null!;
+        public int CapacidadAsientos { get; set; }
+    }
+
+    // Código = fila + lado (D derecho, I izquierdo). No existe 1I (puerta de acceso)
+    [BsonIgnoreExtraElements]
+    public partial class Asiento
+    {
+        public int NumeroAsiento { get; set; }
+        public string Codigo { get; set; } = null!;
+        public int Fila { get; set; }
+        public string Lado { get; set; } = null!;
+        public string Ubicacion { get; set; } = null!;
     }
 }

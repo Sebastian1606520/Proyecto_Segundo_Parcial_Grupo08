@@ -1,0 +1,25 @@
+@using MoldeMVC_Core.Models
+@model Compra
+
+@{
+    ViewData["Title"] = "Eliminar compra";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Eliminar compra</h2>
+
+<h3>¿Seguro que desea eliminar esta compra?</h3>
+<div>
+    <hr />
+    <partial name="_DatosCompra" model="Model" />
+
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.Id" />
+        <div class="form-actions no-color">
+            <input type="submit" value="Eliminar" class="btn btn-danger" /> |
+            @Html.ActionLink("Volver a la lista", "Index")
+        </div>
+    }
+</div>

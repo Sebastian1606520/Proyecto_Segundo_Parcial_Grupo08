@@ -1,68 +1,100 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+@using MoldeMVC_Core.Models
+@using Microsoft.AspNetCore.Identity
+@using MoldeMVC_Core.Utilitario.Permisos
+@inject RoleManager<IdentityRole> RoleManager
+<!DOCTYPE html>
+<html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - MoldeMVC_Core</title>
-    <script type="importmap"></script>
+    <title>@ViewData["Title"] - Aerolínea VIP</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/MoldeMVC_Core.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">MoldeMVC_Core</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Vuelos" asp-action="Index">Vuelos</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Pasajeros" asp-action="Index">Pasajeros</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Conexion" asp-action="Index">Probar conexión</a>
-                            </li>
-                        }
-                        else
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">
-                                    Inicio
-                                </a>
-                            </li>
+<body class="d-flex flex-column min-vh-100">
 
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">
-                                    Privacidad
-                                </a>
-                            </li>
-                        }
-                    </ul>
-                    <partial name="_LoginPartial" />
-                </div>
+    <nav class="navbar navbar-expand-md navbar-dark bg-dark border-bottom border-warning border-3">
+        <div class="container">
+            <a class="navbar-brand text-warning" asp-area="" asp-controller="Home" asp-action="Index">AEROLÍNEA VIP</a>
+            <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+                    aria-controls="menuPrincipal" aria-expanded="false" aria-label="Alternar navegación">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse justify-content-between" id="menuPrincipal">
+                <ul class="navbar-nav">
+                    <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Vuelo" asp-action="Buscar">Vuelos</a></li>
+
+                    @if (User.IsInRole("Pasajero"))
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Reserva" asp-action="MisReservas">Mi cuenta</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="CheckIn" asp-action="Index">Check-in</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Comprobante" asp-action="Index">Comprobantes</a></li>
+                    }
+
+                    @if (User.IsInRole("Counter"))
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Admin" asp-action="Gestion" asp-route-tab="reservas">Atención a clientes</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="CheckIn" asp-action="Index">Check-in</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Comprobante" asp-action="Index">Comprobantes</a></li>
+                    }
+
+                    @if (User.IsInRole("Administrador") || User.IsInRole("Superusuario"))
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Admin" asp-action="Index">Administración</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Comprobante" asp-action="Index">Comprobantes</a></li>
+                    }
+
+                    @* Mantenimiento: cada CRUD aparece solo si el rol tiene permiso de Ver en ese módulo *@
+                    @if (await PermisosRol.VeAlgunMantenimientoAsync(User, RoleManager))
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Mantenimiento</a>
+                            <ul class="dropdown-menu dropdown-menu-dark">
+                                @foreach (string[] m in ModulosSistema.Mantenimientos)
+                                {
+                                    if (await PermisosRol.TienePermisoAsync(User, RoleManager, m[1], AccionesPermiso.Ver))
+                                    {
+                                        <li><a class="dropdown-item" href="@Url.Action("Index", m[0])">@m[2]</a></li>
+                                    }
+                                }
+                            </ul>
+                        </li>
+                    }
+
+                    @if (User.IsInRole("Administrador") || User.IsInRole("Superusuario"))
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Seguridad</a>
+                            <ul class="dropdown-menu dropdown-menu-dark">
+                                <li><a class="dropdown-item" asp-area="" asp-controller="Admin" asp-action="Gestion" asp-route-tab="usuarios">Usuarios y roles</a></li>
+                                @if (User.IsInRole("Superusuario"))
+                                {
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Rol" asp-action="Index">Roles</a></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Permiso" asp-action="Index">Permisos por rol</a></li>
+                                }
+                            </ul>
+                        </li>
+                    }
+                </ul>
+
+                <partial name="_LoginPartial" />
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
+        </div>
+    </nav>
+
+    <div class="container py-4 flex-grow-1">
+        @RenderBody()
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - MoldeMVC_Core - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <footer class="bg-dark text-secondary py-3 mt-auto border-top border-warning border-3">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center small">
+            <span>&copy; @DateTime.Now.Year · Aerolínea VIP · Proyecto académico</span>
+            <span>Los pagos son simulados · No se realizan cobros reales</span>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

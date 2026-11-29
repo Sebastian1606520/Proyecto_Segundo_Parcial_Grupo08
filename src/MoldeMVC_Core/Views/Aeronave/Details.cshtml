@@ -1,0 +1,94 @@
+@using MoldeMVC_Core.Models
+@model Aeronave
+
+@{
+    ViewData["Title"] = "Detalles de la Aeronave";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom border-warning border-2">
+    <div>
+        <span class="badge bg-warning text-dark mb-1">Mantenimiento de Flota</span>
+        <h2 class="h3 mb-0 text-dark font-weight-bold">Detalle de la Aeronave</h2>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        &larr; Volver a la lista
+    </a>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger small shadow-sm mb-4" role="alert">@TempData["Error"]</div>
+}
+@if (TempData["Exito"] != null)
+{
+    <div class="alert alert-success small shadow-sm mb-4" role="status">@TempData["Exito"]</div>
+}
+
+<div class="row">
+    <!-- Ficha de Datos Generales -->
+    <div class="col-lg-5 mb-4">
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-header bg-dark text-white fw-bold d-flex justify-content-between align-items-center py-3">
+                <span>Información Técnica</span>
+                <span class="badge bg-warning text-dark font-monospace fs-6">@Model.Matricula</span>
+            </div>
+            <div class="card-body p-4">
+                <partial name="_DatosAeronave" model="Model" />
+            </div>
+            <div class="card-footer bg-light p-3 d-flex gap-2">
+                @if (ViewBag.PuedeEditar != null && ViewBag.PuedeEditar)
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-dark px-4">Editar Aeronave</a>
+                }
+                <a asp-action="Index" class="btn btn-outline-secondary px-4">Volver</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mapa/Distribución de Asientos Físicos -->
+    <div class="col-lg-7 mb-4">
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
+                <span>Distribución Física de Cabina</span>
+                <span class="badge bg-secondary font-monospace">@Model.Asientos.Count Butacas</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped align-middle mb-0">
+                        <thead class="table-light small text-uppercase">
+                            <tr>
+                                <th class="ps-3 text-center">N.º Asiento</th>
+                                <th class="text-center">Código Físico</th>
+                                <th>Ubicación / Fila</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.Asientos.Any())
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center py-3 text-muted small">
+                                        No hay asientos configurados para esta aeronave.
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var asiento in Model.Asientos.OrderBy(a => a.NumeroAsiento))
+                                {
+                                    <tr>
+                                        <td class="text-center fw-semibold text-secondary">@asiento.NumeroAsiento</td>
+                                        <td class="text-center">
+                                            <span class="badge bg-dark font-monospace fs-6">@asiento.Codigo</span>
+                                        </td>
+                                        <td class="fw-semibold text-dark">@asiento.Ubicacion</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

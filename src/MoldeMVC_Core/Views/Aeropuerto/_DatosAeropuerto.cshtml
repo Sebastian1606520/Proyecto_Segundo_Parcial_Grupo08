@@ -1,0 +1,16 @@
+@using MoldeMVC_Core.Models
+@model Aeropuerto
+
+<dl class="row">
+    <dt class="col-sm-3">Código IATA</dt>
+    <dd class="col-sm-9">@Model.CodigoIATA</dd>
+
+    <dt class="col-sm-3">Nombre</dt>
+    <dd class="col-sm-9">@Model.Nombre</dd>
+
+    <dt class="col-sm-3">Localidad</dt>
+    <dd class="col-sm-9">@Model.Localidad</dd>
+
+    <dt class="col-sm-3">Activo</dt>
+    <dd class="col-sm-9">@(Model.Activo ? "Sí" : "No")</dd>
+</dl>

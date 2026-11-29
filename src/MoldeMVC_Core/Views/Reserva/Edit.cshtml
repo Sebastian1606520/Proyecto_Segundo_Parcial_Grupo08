@@ -1,0 +1,40 @@
+@using MoldeMVC_Core.Models
+@model Reserva
+
+@{
+    ViewData["Title"] = "Editar reserva";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Editar reserva @Model.Codigo</h2>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-horizontal col-md-6">
+        <hr />
+        @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+        <input type="hidden" name="id" value="@Model.Id" />
+
+        <div class="mb-3">
+            <label class="form-label" for="fechaExpiracion">Fecha de expiración</label>
+            <input type="datetime-local" name="fechaExpiracion" id="fechaExpiracion" class="form-control" value="@Model.FechaExpiracion?.ToString("yyyy-MM-ddTHH:mm")" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="estado">Estado</label>
+            @Html.DropDownList("estado", (SelectList)ViewBag.Estados, new { @class = "form-select" })
+        </div>
+
+        <input type="submit" value="Guardar" class="btn btn-dark" />
+    </div>
+}
+
+<div class="mt-3">
+    @Html.ActionLink("Volver a la lista", "Index")
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

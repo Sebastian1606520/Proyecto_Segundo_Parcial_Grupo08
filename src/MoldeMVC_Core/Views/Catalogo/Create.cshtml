@@ -1,0 +1,42 @@
+@using MoldeMVC_Core.Models
+@model Catalogo
+
+@{
+    ViewData["Title"] = "Agregar valor";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Agregar valor</h2>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-horizontal col-md-6">
+        <hr />
+        @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+
+        <div class="mb-3">
+            <label class="form-label" for="tipo">Tipo de catálogo</label>
+            @Html.DropDownList("tipo", (SelectList)ViewBag.Tipos, "-- Seleccione --", new { @class = "form-select", required = "required" })
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="codigo">Código</label>
+            <input type="text" name="codigo" id="codigo" class="form-control" value="@Model.Codigo" maxlength="30" required />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="descripcion">Descripción</label>
+            <input type="text" name="descripcion" id="descripcion" class="form-control" value="@Model.Descripcion" maxlength="100" required />
+        </div>
+
+        <input type="submit" value="Crear" class="btn btn-dark" />
+    </div>
+}
+
+<div class="mt-3">
+    @Html.ActionLink("Volver a la lista", "Index")
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

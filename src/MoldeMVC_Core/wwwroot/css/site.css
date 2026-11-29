@@ -29,3 +29,25 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+body {
+  background-color: #f4f6f8;
+  margin-bottom: 0;
+}
+
+.navbar-brand {
+  letter-spacing: 3px;
+  font-weight: 700;
+}
+
+.nav-link:hover {
+  color: #ffc107 !important;
+}
+
+footer a {
+  color: #adb5bd;
+  text-decoration: none;
+}
+
+footer a:hover {
+  color: #ffc107;
+}

@@ -1,0 +1,25 @@
+@using MoldeMVC_Core.Models
+@model DatosEmisor
+
+@{
+    ViewData["Title"] = "Eliminar emisor";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Eliminar emisor</h2>
+
+<h3>¿Seguro que desea eliminar este emisor?</h3>
+<div>
+    <hr />
+    <partial name="_DatosDatosEmisor" model="Model" />
+
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.Id" />
+        <div class="form-actions no-color">
+            <input type="submit" value="Eliminar" class="btn btn-danger" /> |
+            @Html.ActionLink("Volver a la lista", "Index")
+        </div>
+    }
+</div>

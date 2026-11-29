@@ -1,0 +1,25 @@
+@using MoldeMVC_Core.Models
+@model Reserva
+
+@{
+    ViewData["Title"] = "Eliminar reserva";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Eliminar reserva</h2>
+
+<h3>¿Seguro que desea eliminar esta reserva?</h3>
+<div>
+    <hr />
+    <partial name="_DatosReserva" model="Model" />
+
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.Id" />
+        <div class="form-actions no-color">
+            <input type="submit" value="Eliminar" class="btn btn-danger" /> |
+            @Html.ActionLink("Volver a la lista", "Index")
+        </div>
+    }
+</div>
