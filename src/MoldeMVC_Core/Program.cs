@@ -72,6 +72,27 @@ builder.Services.AddAuthentication()
             No se debe colocar el Id. de secreto.
         */
         opciones.ClientSecret = builder.Configuration["MicrosoftSecretId"]!;
+    })
+
+    .AddGitHub(opciones =>
+    {
+        /*
+            Se obtiene el Client ID desde el archivo appsettings.json.
+            Este valor se copia de la OAuth App creada en GitHub.
+        */
+        opciones.ClientId = builder.Configuration["GitHubClientId"]!;
+
+        /*
+            Se obtiene el Client secret desde el archivo appsettings.json.
+            Es el secreto generado con "Generate a new client secret".
+        */
+        opciones.ClientSecret = builder.Configuration["GitHubClientSecret"]!;
+
+        /*
+            Permiso para leer el correo de la cuenta, aunque el usuario
+            lo tenga como privado en GitHub.
+        */
+        opciones.Scope.Add("user:email");
     });
 
 /*
