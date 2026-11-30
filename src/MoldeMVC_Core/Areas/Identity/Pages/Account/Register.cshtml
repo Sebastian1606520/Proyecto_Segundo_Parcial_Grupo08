@@ -68,25 +68,18 @@
                             <small class="text-muted d-block">Mín. 8 caracteres &middot; mayúscula &middot; minúscula &middot; número &middot; símbolo.</small>
                         </div>
 
-                        <div class="row g-3 mb-3">
-                            <div class="col-12 col-md-6">
-                                <label asp-for="Input.Rol" class="form-label fw-semibold text-secondary small mb-1"></label>
-                                <span class="text-danger">*</span>
-                                @if (Model.EsSuperusuario)
-                                {
+                        @if (Model.EsSuperusuario)
+                        {
+                            <div class="row g-3 mb-3">
+                                <div class="col-12 col-md-6">
+                                    <label asp-for="Input.Rol" class="form-label fw-semibold text-secondary small mb-1">Rol a asignar</label>
+                                    <span class="text-danger">*</span>
                                     <select asp-for="Input.Rol" asp-items="Model.RolesDisponibles" class="form-select"></select>
-                                    <div class="form-text text-muted small">Modo Superusuario: asignación de roles.</div>
-                                }
-                                else
-                                {
-                                    <select class="form-select bg-light text-muted" disabled="disabled">
-                                        <option selected="selected">Pasajero</option>
-                                    </select>
-                                    <input type="hidden" asp-for="Input.Rol" value="Pasajero" />
-                                    <div class="form-text text-muted small">El registro público asigna automáticamente el rol Pasajero.</div>
-                                }
+                                    <span asp-validation-for="Input.Rol" class="text-danger small mt-1 d-block"></span>
+                                    <div class="form-text text-muted small">Modo Administrativo: creación directa de usuarios.</div>
+                                </div>
                             </div>
-                        </div>
+                        }
 
                         <div class="mb-3">
                             <label class="form-label fw-semibold text-secondary small mb-1">Aviso de privacidad y condiciones</label>

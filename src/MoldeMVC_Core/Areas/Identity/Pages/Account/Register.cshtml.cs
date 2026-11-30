@@ -73,7 +73,7 @@ namespace MoldeMVC_Core.Areas.Identity.Pages.Account
         // Roles que se pueden elegir: el registro público solo crea pasajeros (seguridad del registro)
         public List<SelectListItem> RolesDisponibles { get; set; }
 
-        public bool EsSuperusuario => User.Identity?.IsAuthenticated == true && User.IsInRole(RolesUsuarios.Superusuario);
+        public bool EsSuperusuario => User.Identity?.IsAuthenticated == true && User.IsInRole(RolesUsuarios.Superusuario) || User.IsInRole(RolesUsuarios.Administrador);
 
         private async Task CargarRolesAsync()
         {
