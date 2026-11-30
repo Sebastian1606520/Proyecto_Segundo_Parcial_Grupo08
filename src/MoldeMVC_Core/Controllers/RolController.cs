@@ -7,7 +7,7 @@ using MoldeMVC_Core.Utilitario.Roles;
 namespace MoldeMVC_Core.Controllers
 {
     // MOD-11: CRUD de la tabla AspNetRoles. La asignación de roles a usuarios está en Admin/Gestion.
-    [Authorize(Roles = RolesUsuarios.Superusuario)]
+    [Authorize(Roles = RolesUsuarios.Superusuario + "," + RolesUsuarios.Administrador)]
     public class RolController : Controller
     {
         private readonly RoleManager<IdentityRole> _roleManager;
