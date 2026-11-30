@@ -359,7 +359,7 @@
                         <div class="col-12 col-md-4">
                             <label for="fechaNacimiento" class="form-label small fw-semibold text-secondary mb-1">Fecha de nacimiento (opcional)</label>
                             <input type="date" id="fechaNacimiento" name="fechaNacimiento" class="form-control py-2"
-                                   value="@(ViewBag.PasajeroForm.FechaNacimiento.HasValue ? ViewBag.PasajeroForm.FechaNacimiento.Value.ToString("yyyy-MM-dd") : "")" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                                   value="@(ViewBag.PasajeroForm.FechaNacimiento != null ? ViewBag.PasajeroForm.FechaNacimiento.ToString("yyyy-MM-dd") : "")" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
                         </div>
                         <div class="col-12 col-md-6">
                             <label for="nombres" class="form-label small fw-semibold text-secondary mb-1">Nombres <span class="text-danger">*</span></label>

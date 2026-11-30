@@ -3,7 +3,7 @@
 
 <dl class="row">
     <dt class="col-sm-3">Reserva</dt>
-    <dd class="col-sm-9">@(ViewBag.CodigosReserva.GetValueOrDefault(Model.ReservaId) ?? "—")</dd>
+    <dd class="col-sm-9">@(ViewBag.CodigosReserva.ContainsKey(Model.ReservaId) ? ViewBag.CodigosReserva[Model.ReservaId] : "—")</dd>
 
     <dt class="col-sm-3">Fecha</dt>
     <dd class="col-sm-9">@Model.FechaCompra.ToString("dd/MM/yyyy HH:mm")</dd>
