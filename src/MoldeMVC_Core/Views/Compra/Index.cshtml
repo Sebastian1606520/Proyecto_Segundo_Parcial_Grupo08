@@ -32,7 +32,7 @@
     @foreach (var item in Model)
     {
         <tr>
-            <td>@(ViewBag.CodigosReserva.GetValueOrDefault(item.ReservaId) ?? "—")</td>
+            <td>@(ViewBag.CodigosReserva.ContainsKey(item.ReservaId) ? ViewBag.CodigosReserva[item.ReservaId] : "—")</td>
             <td>@item.FechaCompra.ToString("dd/MM/yyyy HH:mm")</td>
             <td>@item.Importe.ToString("N2") @item.Moneda</td>
             <td>@item.Estado</td>

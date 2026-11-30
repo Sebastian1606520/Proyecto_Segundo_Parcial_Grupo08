@@ -193,7 +193,7 @@
                                         </label>
                                         <input type="date" id="nac_@i" name="pasajeros[@i].FechaNacimiento"
                                                class="form-control form-control-sm py-2"
-                                               value="@(ViewBag.PasajerosIngresados != null && i < ViewBag.PasajerosIngresados.Count && ViewBag.PasajerosIngresados[i].FechaNacimiento.HasValue ? ViewBag.PasajerosIngresados[i].FechaNacimiento.Value.ToString("yyyy-MM-dd") : "")"
+                                               value="@(ViewBag.PasajerosIngresados != null && i < ViewBag.PasajerosIngresados.Count && ViewBag.PasajerosIngresados[i].FechaNacimiento != null ? ViewBag.PasajerosIngresados[i].FechaNacimiento.ToString("yyyy-MM-dd") : "")"
                                                min="1900-01-02" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
                                     </div>
                                     <div class="col-12 col-md-4">
