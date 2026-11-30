@@ -8,7 +8,7 @@ using MoldeMVC_Core.Utilitario.Permisos;
 namespace MoldeMVC_Core.Controllers
 {
     // Permisos de los CRUD por rol (Crear, Ver, Actualizar, Eliminar); solo el Superusuario
-    [Authorize(Roles = RolesUsuarios.Superusuario)]
+    [Authorize(Roles = RolesUsuarios.Superusuario + "," + RolesUsuarios.Administrador)]
     public class PermisoController : Controller
     {
         private readonly RoleManager<IdentityRole> _roleManager;

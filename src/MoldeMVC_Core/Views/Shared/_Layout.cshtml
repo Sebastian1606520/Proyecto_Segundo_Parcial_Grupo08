@@ -70,7 +70,7 @@
                             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Seguridad</a>
                             <ul class="dropdown-menu dropdown-menu-dark">
                                 <li><a class="dropdown-item" asp-area="" asp-controller="Admin" asp-action="Gestion" asp-route-tab="usuarios">Usuarios y roles</a></li>
-                                @if (User.IsInRole("Superusuario"))
+                                @if (User.IsInRole("Superusuario") || User.IsInRole("Administrador"))
                                 {
                                     <li><hr class="dropdown-divider" /></li>
                                     <li><a class="dropdown-item" asp-area="" asp-controller="Rol" asp-action="Index">Roles</a></li>
