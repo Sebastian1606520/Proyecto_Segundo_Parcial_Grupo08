@@ -1,0 +1,25 @@
+## Visual Studio / .NET
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+packages/
+[Dd]ebug/
+[Rr]elease/
+
+## Secretos: nunca subir claves (el login federado usa "Administrar secretos de usuario")
+secrets.json
+appsettings.*.local.json
+.env
+
+## Bases de datos: no se suben. Mongo se carga con los scripts del grupo y la de Identity la crea .NET al arrancar
+database/
+*.mdf
+*.ldf
+*.ndf
+*.bak
+*.bacpac
+dump/

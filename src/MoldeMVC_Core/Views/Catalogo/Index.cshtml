@@ -1,0 +1,58 @@
+@using MoldeMVC_Core.Models
+@model IEnumerable<Catalogo>
+
+@{
+    ViewData["Title"] = "Catálogos";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Catálogos</h2>
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger small" role="alert">@TempData["Error"]</div>
+}
+@if (TempData["Exito"] != null)
+{
+    <div class="alert alert-success small" role="status">@TempData["Exito"]</div>
+}
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        @Html.DropDownList("tipo", (SelectList)ViewBag.Tipos, "Todos los tipos", new { @class = "form-select" })
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-dark">Filtrar</button>
+    </div>
+</form>
+@if (ViewBag.PuedeCrear)
+{
+    <p>@Html.ActionLink("Agregar valor", "Create", new { tipo = (string?)ViewBag.Tipo })</p>
+}
+<table class="table">
+    <tr>
+        <th>Tipo</th>
+        <th>Código</th>
+        <th>Descripción</th>
+        <th></th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.Tipo</td>
+            <td>@item.Codigo</td>
+            <td>@item.Descripcion</td>
+            <td>
+                @if (ViewBag.PuedeEditar)
+                {
+                    @Html.ActionLink("Editar", "Edit", new { id = item.Id }) <text>|</text>
+                }
+                @Html.ActionLink("Detalles", "Details", new { id = item.Id })
+                @if (ViewBag.PuedeEliminar)
+                {
+                    <text>|</text> @Html.ActionLink("Eliminar", "Delete", new { id = item.Id })
+                }
+            </td>
+        </tr>
+    }
+
+</table>

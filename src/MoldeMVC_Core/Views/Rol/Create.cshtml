@@ -1,0 +1,24 @@
+@using MoldeMVC_Core.Models
+@{
+    ViewData["Title"] = "Crear rol";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-6">
+        <div class="card shadow-sm border border-light-subtle rounded-3 p-4">
+            <h3 class="h5 fw-bold text-dark mb-3">Crear rol</h3>
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+                <div class="mb-3">
+                    <label for="nombre" class="form-label small fw-semibold text-secondary">Nombre del rol <span class="text-danger">*</span></label>
+                    <input type="text" id="nombre" name="nombre" class="form-control" value="@ViewBag.Nombre" minlength="3" maxlength="50" required />
+                </div>
+                <div class="d-flex justify-content-between">
+                    <a asp-action="Index" class="btn btn-outline-secondary px-4">Volver</a>
+                    <button type="submit" class="btn btn-dark px-4 fw-semibold">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

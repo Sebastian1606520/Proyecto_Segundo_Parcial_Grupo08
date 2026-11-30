@@ -1,0 +1,44 @@
+@using MoldeMVC_Core.Models
+@model Reserva
+
+@{
+    ViewData["Title"] = "Crear reserva";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Crear reserva</h2>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-horizontal col-md-6">
+        <hr />
+        @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+
+        <div class="mb-3">
+            <label class="form-label" for="UsuarioId">Id del usuario titular (AspNetUsers)</label>
+            <input name="UsuarioId" id="UsuarioId" class="form-control" value="@Model.UsuarioId" required />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="FechaExpiracion">Fecha de expiración</label>
+            <input type="datetime-local" name="FechaExpiracion" id="FechaExpiracion" class="form-control" value="@Model.FechaExpiracion?.ToString("yyyy-MM-ddTHH:mm")" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="Estado">Estado</label>
+            @Html.DropDownList("Estado", (SelectList)ViewBag.Estados, new { @class = "form-select" })
+        </div>
+
+        <input type="submit" value="Crear" class="btn btn-dark" />
+    </div>
+}
+
+<div class="mt-3">
+    @Html.ActionLink("Volver a la lista", "Index")
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

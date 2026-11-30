@@ -1,0 +1,43 @@
+@using MoldeMVC_Core.Models
+@model Catalogo
+
+@{
+    ViewData["Title"] = "Editar valor de catálogo";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Editar valor de catálogo @Model.Tipo · @Model.Codigo</h2>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-horizontal col-md-6">
+        <hr />
+        @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+        <input type="hidden" name="id" value="@Model.Id" />
+        <p class="small text-muted mb-3">El tipo y el código no se modifican porque los usan los demás documentos.</p>
+
+        <div class="mb-3">
+            <label class="form-label" for="descripcion">Descripción</label>
+            <input type="text" name="descripcion" id="descripcion" class="form-control" value="@Model.Descripcion" maxlength="100" required />
+        </div>
+        @if (Model.Activo != null || Model.Activa != null)
+        {
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" name="activo" id="activo" value="true" @((Model.Activo ?? Model.Activa) == true ? "checked" : "") />
+                <label class="form-check-label" for="activo">Activo</label>
+            </div>
+        }
+
+        <input type="submit" value="Guardar" class="btn btn-dark" />
+    </div>
+}
+
+<div class="mt-3">
+    @Html.ActionLink("Volver a la lista", "Index")
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

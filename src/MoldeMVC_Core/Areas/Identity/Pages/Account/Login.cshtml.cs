@@ -60,12 +60,9 @@ namespace MoldeMVC_Core.Areas.Identity.Pages.Account
         /// </summary>
         public class InputModel
         {
-            //******************** Campo para ingresar el nombre de usuario ******************
-            [Required]
+            [Required(ErrorMessage = "El usuario es obligatorio.")]
             [Display(Name = "Usuario")]
             public string UserName { get; set; }
-            //******************************************************************************
-
             /// <summary>
             ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
             ///     directly from your code. This API may change or be removed in future releases.
@@ -78,15 +75,16 @@ namespace MoldeMVC_Core.Areas.Identity.Pages.Account
             ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
             ///     directly from your code. This API may change or be removed in future releases.
             /// </summary>
-            [Required]
+            [Required(ErrorMessage = "La contraseña es obligatoria.")]
             [DataType(DataType.Password)]
+            [Display(Name = "Contraseña")]
             public string Password { get; set; }
 
             /// <summary>
             ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
             ///     directly from your code. This API may change or be removed in future releases.
             /// </summary>
-            [Display(Name = "Remember me?")]
+            [Display(Name = "Recordar cuenta")]
             public bool RememberMe { get; set; }
         }
 
@@ -134,17 +132,16 @@ namespace MoldeMVC_Core.Areas.Identity.Pages.Account
                 //}
                 //else
                 //{
-                //    ModelState.AddModelError(string.Empty, "Invalid login attempt.");
+                //    ModelState.AddModelError(string.Empty, "Usuario o contraseña incorrectos.");
                 //    return Page();
                 //}
-
                 var user = await _signInManager.UserManager.FindByNameAsync(Input.UserName);
 
                 if (user != null && user.UserName == Input.UserName)
                 {
                     // This doesn't count login failures towards account lockout
                     // To enable password failures to trigger account lockout, set lockoutOnFailure: true
-                    var result = await _signInManager.PasswordSignInAsync(Input.UserName, Input.Password, Input.RememberMe, lockoutOnFailure: false);
+                    var result = await _signInManager.PasswordSignInAsync(Input.UserName, Input.Password, Input.RememberMe, lockoutOnFailure: true);
 
                     if (result.Succeeded)
                     {
@@ -164,12 +161,13 @@ namespace MoldeMVC_Core.Areas.Identity.Pages.Account
                     }
                     else
                     {
-                        ModelState.AddModelError(string.Empty, "Invalid login attempt.");
+                        ModelState.AddModelError(string.Empty, "Usuario o contraseña incorrectos.");
                         return Page();
                     }
                 }
 
-                ModelState.AddModelError(string.Empty, "Invalid login attempt.");
+                ModelState.AddModelError(string.Empty, "Usuario o contraseña incorrectos.");
+
             }
 
             // If we got this far, something failed, redisplay form

@@ -1,73 +1,143 @@
-﻿@page
+@page
 @model RegisterModel
 @{
-    ViewData["Title"] = "Register";
+    ViewData["Title"] = "Crear cuenta";
+    Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<h1>@ViewData["Title"]</h1>
+<style>
+    .scroll-terminos {
+        height: 85px;
+        overflow-y: scroll;
+        background-color: #f8fafc;
+        border: 1px solid #dee2e6;
+        font-size: 0.82rem;
+        line-height: 1.4;
+    }
+</style>
 
-<div class="row">
-    <div class="col-md-4">
-        <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
-            <h2>Create a new account.</h2>
-            <hr />
-            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-            @* Nuevo campo para el usuario *@
-            <div class="form-floating mb-3">
-                <input asp-for="Input.UserName" class="form-control" autocomplete="username" aria-required="true" placeholder="usuario" />
-                <label asp-for="Input.UserName">Usuario</label>
-                <span asp-validation-for="Input.UserName" class="text-danger"></span>
-            </div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
-                <label asp-for="Input.Email">Email</label>
-                <span asp-validation-for="Input.Email" class="text-danger"></span>
-            </div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
-                <label asp-for="Input.Password">Password</label>
-                <span asp-validation-for="Input.Password" class="text-danger"></span>
-            </div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
-                <label asp-for="Input.ConfirmPassword">Confirm Password</label>
-                <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
-            </div>
-            <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-primary">Register</button>
-        </form>
-    </div>
-    <div class="col-md-6 col-md-offset-2">
-        <section>
-            <h3>Use another service to register.</h3>
-            <hr />
-            @{
-                if ((Model.ExternalLogins?.Count ?? 0) == 0)
-                {
-                    <div>
-                        <p>
-                            There are no external authentication services configured. See this <a href="https://go.microsoft.com/fwlink/?LinkID=532715">article
-                            about setting up this ASP.NET application to support logging in via external services</a>.
-                        </p>
+<main class="container py-5 my-auto" aria-labelledby="registerHeading">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-10 col-lg-8 col-xl-7">
+
+            <div class="card shadow-sm border border-light-subtle rounded-3 bg-white">
+                <div class="card-body p-4 p-md-5">
+
+                    <div class="text-center mb-4">
+                        <span class="badge bg-dark text-warning px-3 py-2 text-uppercase fw-semibold mb-2" style="letter-spacing: 1px;">
+                            Aerolínea VIP
+                        </span>
+                        <h2 id="registerHeading" class="h3 fw-bold text-dark mt-2 mb-1">Crear cuenta</h2>
+                        <p class="text-secondary small mb-0">Complete la información para acceder al sistema de reservas y vuelos privados.</p>
                     </div>
-                }
-                else
-                {
-                    <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="form-horizontal">
-                        <div>
-                            <p>
-                                @foreach (var provider in Model.ExternalLogins!)
+
+                    <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 px-3 small border-0 rounded-3 mb-3 list-unstyled" role="alert"></div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-12 col-md-6">
+                                <label asp-for="Input.UserName" class="form-label fw-semibold text-secondary small mb-1"></label>
+                                <span class="text-danger">*</span>
+                                <input asp-for="Input.UserName" class="form-control" autocomplete="username" maxlength="50" placeholder="Usuario (ej.: ctonato)" />
+                                <span asp-validation-for="Input.UserName" class="text-danger small mt-1 d-block"></span>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label asp-for="Input.Email" class="form-label fw-semibold text-secondary small mb-1"></label>
+                                <span class="text-danger">*</span>
+                                <input asp-for="Input.Email" class="form-control" autocomplete="email" maxlength="256" placeholder="correo@ejemplo.com" />
+                                <span asp-validation-for="Input.Email" class="text-danger small mt-1 d-block"></span>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-2">
+                            <div class="col-12 col-md-6">
+                                <label asp-for="Input.Password" class="form-label fw-semibold text-secondary small mb-1"></label>
+                                <span class="text-danger">*</span>
+                                <input asp-for="Input.Password" class="form-control" autocomplete="new-password" placeholder="••••••••" />
+                                <span asp-validation-for="Input.Password" class="text-danger small mt-1 d-block"></span>
+                            </div>
+                            <div class="col-12 col-md-6">
+                                <label asp-for="Input.ConfirmPassword" class="form-label fw-semibold text-secondary small mb-1"></label>
+                                <span class="text-danger">*</span>
+                                <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" placeholder="••••••••" />
+                                <span asp-validation-for="Input.ConfirmPassword" class="text-danger small mt-1 d-block"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <small class="text-muted d-block">Mín. 8 caracteres &middot; mayúscula &middot; minúscula &middot; número &middot; símbolo.</small>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-12 col-md-6">
+                                <label asp-for="Input.Rol" class="form-label fw-semibold text-secondary small mb-1"></label>
+                                <span class="text-danger">*</span>
+                                @if (Model.EsSuperusuario)
                                 {
-                                    <button type="submit" class="btn btn-primary" name="provider" value="@provider.Name" title="Log in using your @provider.DisplayName account">@provider.DisplayName</button>
+                                    <select asp-for="Input.Rol" asp-items="Model.RolesDisponibles" class="form-select"></select>
+                                    <div class="form-text text-muted small">Modo Superusuario: asignación de roles.</div>
                                 }
-                            </p>
+                                else
+                                {
+                                    <select class="form-select bg-light text-muted" disabled="disabled">
+                                        <option selected="selected">Pasajero</option>
+                                    </select>
+                                    <input type="hidden" asp-for="Input.Rol" value="Pasajero" />
+                                    <div class="form-text text-muted small">El registro público asigna automáticamente el rol Pasajero.</div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold text-secondary small mb-1">Aviso de privacidad y condiciones</label>
+                            <div class="p-3 scroll-terminos rounded-3 text-secondary small" tabindex="0" role="region" aria-label="Aviso de privacidad">
+                                <p class="mb-1 fw-bold text-dark">TÉRMINOS Y CONDICIONES DEL SERVICIO:</p>
+                                <p class="mb-1">1. Los datos proporcionados serán utilizados para la gestión de compras y reservas en nuestra flota Embraer Phenom 300E (capacidad máx. 7 asientos).</p>
+                                <p class="mb-0">2. Los pagos registrados corresponden a una simulación académica sin cobros bancarios reales.</p>
+                            </div>
+                        </div>
+
+                        <div class="mb-4 form-check">
+                            <input asp-for="Input.AceptoCondiciones" class="form-check-input" />
+                            <label asp-for="Input.AceptoCondiciones" class="form-check-label text-secondary small"></label>
+                            <span class="text-danger">*</span>
+                            <span asp-validation-for="Input.AceptoCondiciones" class="text-danger small mt-1 d-block"></span>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 mb-4">
+                            <button id="registerSubmit" type="submit" class="btn btn-dark px-4 py-2 fw-semibold">Crear cuenta</button>
+                            <a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary px-4 py-2">Cancelar</a>
                         </div>
                     </form>
-                }
-            }
-        </section>
+
+                    @if (!Model.EsSuperusuario && (Model.ExternalLogins?.Count ?? 0) > 0)
+                    {
+                        <div class="border-top border-light-subtle pt-3 mb-3">
+                            <p class="small text-secondary mb-2">O regístrese con una cuenta externa:</p>
+                            <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="d-flex flex-wrap gap-2">
+                                @foreach (var provider in Model.ExternalLogins!)
+                                {
+                                    <button type="submit" class="btn btn-externo btn-@(provider.Name.ToLower()) px-3" name="provider" value="@provider.Name" title="Registrarse con @provider.DisplayName">
+                                        <i class="bi bi-@(provider.Name.ToLower())"></i> @provider.DisplayName
+                                    </button>
+                                }
+                            </form>
+                        </div>
+                    }
+
+                    <div class="border-top border-light-subtle pt-3 text-center text-md-start small">
+                        <span class="text-muted">¿Ya tiene una cuenta creada?</span>
+                        <a asp-page="./Login" class="text-decoration-none fw-bold text-dark ms-1">Iniciar sesión</a>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
     </div>
-</div>
+</main>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/registro.js" asp-append-version="true"></script>
 }

@@ -1,0 +1,29 @@
+@using MoldeMVC_Core.Models
+@model Catalogo
+
+@{
+    ViewData["Title"] = "Detalle del valor de catálogo";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Detalle del valor de catálogo</h2>
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger small" role="alert">@TempData["Error"]</div>
+}
+@if (TempData["Exito"] != null)
+{
+    <div class="alert alert-success small" role="status">@TempData["Exito"]</div>
+}
+
+<div>
+    <hr />
+    <partial name="_DatosCatalogo" model="Model" />
+</div>
+<p>
+    @if (ViewBag.PuedeEditar)
+    {
+        @Html.ActionLink("Editar", "Edit", new { id = Model.Id }) <text>|</text>
+    }
+    @Html.ActionLink("Volver a la lista", "Index")
+</p>

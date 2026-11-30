@@ -29,3 +29,60 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+body {
+  background-color: #f4f6f8;
+  margin-bottom: 0;
+}
+
+.navbar-brand {
+  letter-spacing: 3px;
+  font-weight: 700;
+}
+
+.nav-link:hover {
+  color: #ffc107 !important;
+}
+
+footer a {
+  color: #adb5bd;
+  text-decoration: none;
+}
+
+footer a:hover {
+  color: #ffc107;
+}
+/* Botones de login federado */
+.btn-externo {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    color: #fff;
+    border: none;
+    font-weight: 500;
+}
+
+    .btn-externo .bi {
+        font-size: 1.1rem;
+    }
+
+/* Microsoft: azul de Microsoft */
+.btn-microsoft {
+    background-color: #0078D4;
+}
+
+    .btn-microsoft:hover,
+    .btn-microsoft:focus {
+        background-color: #005A9E;
+        color: #fff;
+    }
+
+/* GitHub: gris oscuro de GitHub */
+.btn-github {
+    background-color: #24292F;
+}
+
+.btn-github:hover,
+.btn-github:focus {
+    background-color: #424A53;
+    color: #fff;
+}

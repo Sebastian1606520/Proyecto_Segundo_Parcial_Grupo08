@@ -1,10 +1,30 @@
-﻿@page
+@page
 @model AccessDeniedModel
 @{
-    ViewData["Title"] = "Access denied";
+    ViewData["Title"] = "Acceso denegado";
+    Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<header>
-    <h1 class="text-danger">@ViewData["Title"]</h1>
-    <p class="text-danger">You do not have access to this resource.</p>
-</header>
+<div class="row justify-content-center py-5">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card border-0 border-top border-4 border-warning shadow-sm rounded-3">
+            <div class="card-body p-4 p-md-5 text-center">
+                <span class="badge bg-dark text-warning px-3 py-2 text-uppercase fw-semibold mb-3" style="letter-spacing: 1px; font-size: 0.75rem;">
+                    Aerolínea VIP &middot; Seguridad
+                </span>
+                <h1 class="h3 fw-bold text-dark mb-2">Acceso denegado</h1>
+                <p class="text-secondary mb-1">Su cuenta <strong>@User.Identity?.Name</strong> no tiene permiso para esta opción.</p>
+                <p class="text-secondary small mb-4">Si cree que debería tenerlo, solicite al Administrador que revise su rol o al Superusuario que revise los permisos del rol.</p>
+
+                <div class="d-flex flex-wrap justify-content-center gap-2">
+                    <button type="button" id="btnRegresar" class="btn btn-dark px-4 py-2 fw-semibold">&larr; Regresar</button>
+                    <a href="/" class="btn btn-outline-secondary px-4 py-2">Ir al inicio</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/acceso-denegado.js" asp-append-version="true"></script>
+}

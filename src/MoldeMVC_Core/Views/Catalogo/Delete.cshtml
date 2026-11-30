@@ -1,0 +1,25 @@
+@using MoldeMVC_Core.Models
+@model Catalogo
+
+@{
+    ViewData["Title"] = "Eliminar valor de catálogo";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Eliminar valor de catálogo</h2>
+
+<h3>¿Seguro que desea eliminar este valor de catálogo?</h3>
+<div>
+    <hr />
+    <partial name="_DatosCatalogo" model="Model" />
+
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.Id" />
+        <div class="form-actions no-color">
+            <input type="submit" value="Eliminar" class="btn btn-danger" /> |
+            @Html.ActionLink("Volver a la lista", "Index")
+        </div>
+    }
+</div>

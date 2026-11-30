@@ -1,0 +1,45 @@
+@using MoldeMVC_Core.Models
+@model Compra
+
+<dl class="row">
+    <dt class="col-sm-3">Reserva</dt>
+    <dd class="col-sm-9">@(ViewBag.CodigosReserva.GetValueOrDefault(Model.ReservaId) ?? "—")</dd>
+
+    <dt class="col-sm-3">Fecha</dt>
+    <dd class="col-sm-9">@Model.FechaCompra.ToString("dd/MM/yyyy HH:mm")</dd>
+
+    <dt class="col-sm-3">Importe</dt>
+    <dd class="col-sm-9">@Model.Importe.ToString("N2") @Model.Moneda</dd>
+
+    <dt class="col-sm-3">Estado</dt>
+    <dd class="col-sm-9">@Model.Estado</dd>
+</dl>
+
+@if (Model.Pagos.Any())
+{
+    <h5>Pagos simulados</h5>
+    <table class="table table-sm">
+        <tr><th>Fecha</th><th>Operación</th><th>Tarjeta</th><th>Importe</th><th>Estado</th></tr>
+        @foreach (var p in Model.Pagos)
+        {
+            <tr>
+                <td>@p.FechaPago.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>@p.CodigoOperacion</td>
+                <td>@p.MarcaTarjeta **** @p.UltimosCuatroDigitos</td>
+                <td>@p.Importe.ToString("N2")</td>
+                <td>@p.Estado</td>
+            </tr>
+        }
+    </table>
+}
+
+@if (Model.Comprobantes.Any())
+{
+    <h5>Comprobantes</h5>
+    <ul>
+        @foreach (var c in Model.Comprobantes)
+        {
+            <li>@c.Tipo · @c.Numero · @c.FechaEmision.ToString("dd/MM/yyyy") · @c.Estado</li>
+        }
+    </ul>
+}

@@ -1,0 +1,64 @@
+@using MoldeMVC_Core.Models
+@model Ruta
+
+@{
+    ViewData["Title"] = "Crear Ruta";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom border-warning border-2">
+    <div>
+        <span class="badge bg-warning text-dark mb-1">Mantenimiento de Catálogos</span>
+        <h2 class="h3 mb-0 text-dark font-weight-bold">Crear Nueva Ruta</h2>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        &larr; Volver a la lista
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-body p-4">
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger small mb-3" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label for="origenId" class="form-label fw-bold">Aeropuerto de Origen <span class="text-danger">*</span></label>
+                        @Html.DropDownList("origenId", (SelectList)ViewBag.Origenes, "-- Seleccione Origen --", new { @class = "form-select", required = "required" })
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="destinoId" class="form-label fw-bold">Aeropuerto de Destino <span class="text-danger">*</span></label>
+                        @Html.DropDownList("destinoId", (SelectList)ViewBag.Destinos, "-- Seleccione Destino --", new { @class = "form-select", required = "required" })
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="tarifa" class="form-label fw-bold">Tarifa Referencial (USD) <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="text" name="tarifa" id="tarifa" class="form-control" value="@Model.TarifaReferencial.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" inputmode="decimal" required />
+                        </div>
+                        <div class="form-text small">Tarifa base aplicable a la reserva de asientos.</div>
+                    </div>
+
+                    <div class="form-check form-switch mb-4">
+                        <input class="form-check-input" type="checkbox" name="activa" id="activa" value="true" @(Model.Activa ? "checked" : "") />
+                        <label class="form-check-label fw-semibold" for="activa">Habilitar ruta comercial</label>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-dark px-4">Guardar Registro</button>
+                        <a asp-action="Index" class="btn btn-light border px-4">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,21 @@
+@using MoldeMVC_Core.Models
+@model Compra
+
+@{
+    ViewData["Title"] = "Detalle de la compra";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Detalle de la compra</h2>
+
+<div>
+    <hr />
+    <partial name="_DatosCompra" model="Model" />
+</div>
+<p>
+    @if (ViewBag.PuedeEditar)
+    {
+        @Html.ActionLink("Editar", "Edit", new { id = Model.Id }) <text>|</text>
+    }
+    @Html.ActionLink("Volver a la lista", "Index")
+</p>

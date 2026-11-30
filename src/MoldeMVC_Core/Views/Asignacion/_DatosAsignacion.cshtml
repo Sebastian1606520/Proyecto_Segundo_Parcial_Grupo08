@@ -1,0 +1,29 @@
+@using MoldeMVC_Core.Models
+@model Asignacion
+
+
+<dl class="row">
+    <dt class="col-sm-3">Reserva</dt>
+    <dd class="col-sm-9">@(ViewBag.CodigosReserva.ContainsKey(Model.ReservaId) ? ViewBag.CodigosReserva[Model.ReservaId] : "—")</dd>
+
+    <dt class="col-sm-3">Pasajero</dt>
+    <dd class="col-sm-9">@(ViewBag.Pasajeros.ContainsKey(Model.PasajeroId) ? ViewBag.Pasajeros[Model.PasajeroId] : "—")</dd>
+
+    <dt class="col-sm-3">Vuelo</dt>
+    <dd class="col-sm-9">@(ViewBag.Vuelos.ContainsKey(Model.VueloId) ? ViewBag.Vuelos[Model.VueloId] : "—")</dd>
+
+    <dt class="col-sm-3">Asiento</dt>
+    <dd class="col-sm-9">@ViewBag.Asientos[Model.NumeroAsiento]</dd>
+
+    <dt class="col-sm-3">Importe del tramo</dt>
+    <dd class="col-sm-9">@Model.ImporteTramo.ToString("N2") USD</dd>
+
+    <dt class="col-sm-3">Estado</dt>
+    <dd class="col-sm-9">@Model.Estado</dd>
+
+    <dt class="col-sm-3">Asignado el</dt>
+    <dd class="col-sm-9">@Model.FechaAsignacion.ToString("dd/MM/yyyy HH:mm")</dd>
+
+    <dt class="col-sm-3">Check-in</dt>
+    <dd class="col-sm-9">@(Model.CheckIn == null ? "Sin check-in" : Model.CheckIn.Estado + " · " + Model.CheckIn.FechaRegistro.ToString("dd/MM/yyyy HH:mm"))</dd>
+</dl>

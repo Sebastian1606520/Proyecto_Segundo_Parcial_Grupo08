@@ -1,0 +1,16 @@
+@using MoldeMVC_Core.Models
+@model Ruta
+
+<dl class="row">
+    <dt class="col-sm-3">Origen</dt>
+    <dd class="col-sm-9">@Model.Origen.CodigoIATA · @Model.Origen.Nombre (@Model.Origen.Localidad)</dd>
+
+    <dt class="col-sm-3">Destino</dt>
+    <dd class="col-sm-9">@Model.Destino.CodigoIATA · @Model.Destino.Nombre (@Model.Destino.Localidad)</dd>
+
+    <dt class="col-sm-3">Tarifa referencial</dt>
+    <dd class="col-sm-9">@Model.TarifaReferencial.ToString("N2") USD</dd>
+
+    <dt class="col-sm-3">Activa</dt>
+    <dd class="col-sm-9">@(Model.Activa ? "Sí" : "No")</dd>
+</dl>

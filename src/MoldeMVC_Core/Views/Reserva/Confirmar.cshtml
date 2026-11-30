@@ -1,0 +1,239 @@
+@using MoldeMVC_Core.Models
+@model Vuelo
+@{
+    ViewData["Title"] = "Reserva de pasajes";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .step-indicator {
+        font-size: 0.8rem;
+        letter-spacing: 0.5px;
+    }
+
+    .step-item.active {
+        color: #0f172a;
+        font-weight: 700;
+        border-bottom: 2px solid #0f172a;
+    }
+
+    .confirm-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 0.75rem;
+        background: #ffffff;
+    }
+
+    .confirm-card-header {
+        background-color: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        border-top-left-radius: 0.75rem;
+        border-top-right-radius: 0.75rem;
+        padding: 0.85rem 1.25rem;
+    }
+
+    .seat-badge-purple {
+        background-color: #581c87;
+        color: #ffffff;
+        font-weight: 700;
+        border-radius: 6px;
+        padding: 4px 10px;
+        display: inline-block;
+    }
+</style>
+
+<main class="container py-5">
+
+    <!-- Indicador de pasos -->
+    <div class="d-flex align-items-center justify-content-center gap-4 text-muted small text-uppercase mb-4 pb-2 border-bottom border-light-subtle step-indicator">
+        <span class="pb-2 text-secondary">1. Asientos</span>
+        <span class="pb-2">&rarr;</span>
+        <span class="pb-2 text-secondary">2. Pasajeros</span>
+        <span class="pb-2">&rarr;</span>
+        <span class="step-item active pb-2">3. Reserva</span>
+        <span class="pb-2">&rarr;</span>
+        <span class="pb-2 text-secondary">4. Pago</span>
+    </div>
+
+    <!-- Encabezado -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-3 border-bottom border-light-subtle gap-3">
+        <div>
+            <span class="badge bg-dark text-warning px-3 py-2 text-uppercase fw-semibold mb-2" style="letter-spacing: 1px; font-size: 0.75rem;">
+                Aerolínea VIP &middot; Pantalla 10
+            </span>
+            <h1 class="h3 fw-bold text-dark mb-1">Reserva de pasajes</h1>
+            <p class="text-secondary small mb-0">Revise el itinerario y los datos de cada pasajero antes de registrar la reserva.</p>
+        </div>
+        <a href="@Url.Action("Pasajeros", "Reserva")" class="btn btn-outline-secondary btn-sm px-3 py-2 fw-semibold">
+            &larr; Volver a modificar
+        </a>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger py-2 px-3 mb-4 small rounded-3 border-0 shadow-sm d-flex align-items-center gap-2" role="alert">
+            <span>&#9888;</span>
+            <span>@TempData["Error"]</span>
+        </div>
+    }
+
+    <!-- 1. Itinerario -->
+    <div class="confirm-card shadow-sm mb-4">
+        <div class="confirm-card-header d-flex justify-content-between align-items-center">
+            <span class="fw-bold text-dark small text-uppercase" style="letter-spacing: 0.5px;">Itinerario</span>
+            <span class="badge bg-light text-secondary border small">
+                @(ViewBag.EsItinerario ? "Con escala en GYE · " + ViewBag.Tramos.Count + " tramos" : "Vuelo directo")
+            </span>
+        </div>
+        <div class="p-4">
+            <div class="table-responsive">
+                <table class="table table-bordered table-sm align-middle mb-0">
+                    <thead class="table-light small text-secondary">
+                        <tr>
+                            <th>Tramo</th>
+                            <th>Vuelo</th>
+                            <th>Ruta</th>
+                            <th>Fecha</th>
+                            <th>Horario</th>
+                            <th>Aeronave</th>
+                        </tr>
+                    </thead>
+                    <tbody class="small">
+                        @foreach (Vuelo t in ViewBag.Tramos)
+                        {
+                            <tr>
+                                <td class="fw-bold">@(ViewBag.Tramos.IndexOf(t) + 1)</td>
+                                <td>VIP@(t.IdSql.ToString("D5"))</td>
+                                <td>
+                                    <strong>@t.Ruta.Origen.Localidad (@t.Ruta.Origen.CodigoIATA)</strong>
+                                    &rarr;
+                                    <strong>@t.Ruta.Destino.Localidad (@t.Ruta.Destino.CodigoIATA)</strong>
+                                </td>
+                                <td>@t.FechaOperacion.ToString("dd/MM/yyyy")</td>
+                                <td>@t.HoraSalida.ToString(@"hh\:mm") &ndash; @t.HoraLlegada.ToString(@"hh\:mm")</td>
+                                <td>@(t.Aeronave != null ? t.Aeronave.Matricula : "Sin asignar") &middot; Embraer Phenom 300E</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Pasajeros y asientos -->
+    <div class="confirm-card shadow-sm mb-4">
+        <div class="confirm-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="fw-bold text-dark small text-uppercase" style="letter-spacing: 0.5px;">Pasajeros y asientos</span>
+            <span class="badge text-white px-2 py-1 small" style="background-color: #581c87;">Estado tras confirmar: Reserva pendiente de pago</span>
+        </div>
+        <div class="p-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light small text-secondary">
+                        <tr>
+                            <th>#</th>
+                            <th>Pasajero</th>
+                            <th>Documento</th>
+                            @for (int k = 0; k < ViewBag.Tramos.Count; k++)
+                            {
+                                <th class="text-center">@(ViewBag.EsItinerario ? "Asiento tramo " + (k + 1) : "Asiento")</th>
+                            }
+                            <th class="text-end">Importe</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (Pasajero pas in ViewBag.Pasajeros)
+                        {
+                            <tr>
+                                <td class="text-muted small">@(ViewBag.Pasajeros.IndexOf(pas) + 1)</td>
+                                <td class="fw-semibold text-dark">@pas.Nombres @pas.Apellidos</td>
+                                <td class="small text-secondary">
+                                    <span class="badge bg-light text-dark border me-1">@(pas.TipoDocumento.Codigo == "PASAPORTE" ? "Pasaporte" : "Cédula")</span>
+                                    @pas.NumeroDocumento
+                                </td>
+                                @for (int k = 0; k < ViewBag.Tramos.Count; k++)
+                                {
+                                    <td class="text-center"><span class="seat-badge-purple">@ViewBag.CodigosPorPasajero[ViewBag.Pasajeros.IndexOf(pas)][k]</span></td>
+                                }
+                                <td class="text-end fw-semibold text-dark text-nowrap">$@ViewBag.ImportePorPasajero.ToString("N2") USD</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot class="table-group-divider">
+                        <tr class="table-light">
+                            <td colspan="@(3 + ViewBag.Tramos.Count)" class="text-end fw-bold py-3 text-dark">
+                                Total estimado
+                                @if (ViewBag.EsItinerario)
+                                {
+                                    <small class="d-block fw-normal text-muted">
+                                        Por pasajero: @ViewBag.DetalleTarifa = @ViewBag.ImportePorPasajero.ToString("N2") USD
+                                    </small>
+                                }
+                            </td>
+                            <td class="text-end fw-bold py-3 fs-5 text-dark text-nowrap">$@ViewBag.TotalPagar.ToString("N2") USD</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="alert alert-light border small text-secondary mt-3 mb-0">
+                <strong class="text-dark">&#9432; Retención (DP-07):</strong>
+                la reserva se conserva <em>pendiente de pago</em> durante <strong>@ViewBag.RetencionMin minutos</strong>
+                (o hasta el cierre del check-in, si ocurre antes). Al vencer, los asientos se liberan inmediatamente.
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Formulario de confirmación -->
+    <form id="formConfirmarReserva" action="@Url.Action("Confirmar", "Reserva")" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="accionBoton" id="accionBoton" value="Reservar" />
+        @if (ViewBag.EsCounter == true)
+        {
+            <div class="confirm-card shadow-sm p-4 mb-4 border border-warning">
+                <h2 class="h6 fw-bold text-dark border-bottom pb-2 mb-3">Atención en counter</h2>
+                <label for="correoCliente" class="form-label small fw-semibold text-secondary mb-1">
+                    Correo del cliente titular <span class="text-danger">*</span>
+                </label>
+                <input type="email" id="correoCliente" name="correoCliente" class="form-control"
+                       maxlength="256" required value="@ViewBag.CorreoCliente" placeholder="cliente@ejemplo.com" />
+                <small class="text-muted d-block mt-1">
+                    La reserva quedará a nombre de ese cliente y la verá en su «Mi cuenta».
+                    Si no tiene cuenta, primero debe registrarse.
+                </small>
+            </div>
+        }
+        <div class="confirm-card shadow-sm p-4 mb-4">
+            <h2 class="h6 fw-bold text-dark border-bottom pb-2 mb-3">Condiciones de la reserva</h2>
+            <div class="small text-secondary mb-3 p-3 bg-light rounded-3" style="max-height: 120px; overflow-y: auto; line-height: 1.6;" tabindex="0">
+                La reserva queda pendiente de pago durante el plazo de retención indicado (@ViewBag.RetencionMin minutos); si no se paga, los asientos se liberan automáticamente en el plano de cabina.
+                Las cancelaciones y reembolsos se rigen por la política aprobada (DP-08). Los datos de los pasajeros deben
+                coincidir con su documento de identidad. Los pagos son simulados con fines académicos.
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="aceptarCondiciones" id="checkCondiciones" value="true" required>
+                <label class="form-check-label small fw-semibold text-dark" for="checkCondiciones">
+                    Acepto las condiciones de la reserva <span class="text-danger">*</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <a href="@Url.Action("Pasajeros", "Reserva")" class="btn btn-outline-secondary px-3 py-2 fw-semibold small">
+                &larr; Volver a modificar
+            </a>
+            <div class="d-flex flex-wrap gap-2">
+                <button type="submit" data-accion="Reservar" class="btn btn-outline-dark px-4 py-2 fw-semibold btn-accion" disabled>
+                    Confirmar reserva
+                </button>
+                <button type="submit" data-accion="Pagar" class="btn btn-dark px-4 py-2 fw-semibold btn-accion" disabled>
+                    Confirmar y pagar &rarr;
+                </button>
+            </div>
+        </div>
+    </form>
+
+</main>
+
+@section Scripts {
+    <script src="~/js/reserva-confirmar.js" asp-append-version="true"></script>
+}

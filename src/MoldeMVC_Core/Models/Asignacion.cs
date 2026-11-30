@@ -1,29 +1,38 @@
-﻿using System.ComponentModel.DataAnnotations;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 
 namespace MoldeMVC_Core.Models
 {
+    // Asiento de un pasajero en un vuelo de una reserva (ReservaPasajeroVuelo + CheckIn en SQL)
     [BsonIgnoreExtraElements]
-    public class Asignacion
+    public partial class Asignacion
     {
-        [Key]
         [BsonId]
         [BsonRepresentation(BsonType.ObjectId)]
-        public string _id { get; set; } = default!;
-        public int idSql { get; set; } = default!;
+        public string? Id { get; set; }
+        public int IdSql { get; set; }
 
         [BsonRepresentation(BsonType.ObjectId)]
-        public string reservaId { get; set; } = default!;
+        public string ReservaId { get; set; } = null!;
 
         [BsonRepresentation(BsonType.ObjectId)]
-        public string pasajeroId { get; set; } = default!;
+        public string PasajeroId { get; set; } = null!;
 
         [BsonRepresentation(BsonType.ObjectId)]
-        public string vueloId { get; set; } = default!;
+        public string VueloId { get; set; } = null!;
 
-        public int numeroAsiento { get; set; } = default!;
-        public decimal importeTramo { get; set; } = default!;
-        public string estado { get; set; } = default!;
+        public int NumeroAsiento { get; set; }
+        public decimal ImporteTramo { get; set; }
+        public string Estado { get; set; } = "PENDIENTE";
+        public DateTime FechaAsignacion { get; set; }
+        public CheckIn? CheckIn { get; set; }
+    }
+
+    [BsonIgnoreExtraElements]
+    public class CheckIn
+    {
+        public int IdSql { get; set; }
+        public DateTime FechaRegistro { get; set; }
+        public string Estado { get; set; } = "COMPLETADO";
     }
 }

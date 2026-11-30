@@ -162,6 +162,9 @@ namespace MoldeMVC_Core.Areas.Identity.Pages.Account
                     result = await _userManager.AddLoginAsync(user, info);
                     if (result.Succeeded)
                     {
+                        // Toda cuenta creada con Microsoft o GitHub es de pasajero; nunca un rol elevado
+                        await _userManager.AddToRoleAsync(user, MoldeMVC_Core.Utilitario.Roles.RolesUsuarios.Pasajero);
+
                         _logger.LogInformation("User created an account using {Name} provider.", info.LoginProvider);
 
                         var userId = await _userManager.GetUserIdAsync(user);

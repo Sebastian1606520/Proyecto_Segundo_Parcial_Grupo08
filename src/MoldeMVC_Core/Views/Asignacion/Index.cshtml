@@ -1,0 +1,55 @@
+@using MoldeMVC_Core.Models
+@model IEnumerable<Asignacion>
+
+@{
+    ViewData["Title"] = "Asignaciones de asiento";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Asignaciones de asiento</h2>
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger small" role="alert">@TempData["Error"]</div>
+}
+@if (TempData["Exito"] != null)
+{
+    <div class="alert alert-success small" role="status">@TempData["Exito"]</div>
+}
+<p class="small text-muted">Se crean y cambian desde la reserva, el pago, la cancelación y el check-in; aquí solo se consultan.</p>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <input type="text" name="codigoReserva" class="form-control" placeholder="Código de reserva (RV00000001)" value="@ViewBag.CodigoReserva" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-dark">Buscar</button>
+    </div>
+</form>
+<table class="table">
+    <tr>
+        <th>Reserva</th>
+        <th>Pasajero</th>
+        <th>Vuelo</th>
+        <th>Asiento</th>
+        <th>Importe (USD)</th>
+        <th>Estado</th>
+        <th>Check-in</th>
+        <th></th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@(ViewBag.CodigosReserva.ContainsKey(item.ReservaId) ? ViewBag.CodigosReserva[item.ReservaId] : "—")</td>
+            <td>@(ViewBag.Pasajeros.ContainsKey(item.PasajeroId) ? ViewBag.Pasajeros[item.PasajeroId] : "—")</td>
+            <td>@(ViewBag.Vuelos.ContainsKey(item.VueloId) ? ViewBag.Vuelos[item.VueloId] : "—")</td>
+            <td>@ViewBag.Asientos[item.NumeroAsiento]</td>
+            <td>@item.ImporteTramo.ToString("N2")</td>
+            <td>@item.Estado</td>
+            <td>@(item.CheckIn == null ? "—" : item.CheckIn.Estado)</td>
+            <td>
+                @Html.ActionLink("Detalles", "Details", new { id = item.Id })
+            </td>
+        </tr>
+    }
+
+</table>

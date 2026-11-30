@@ -1,0 +1,29 @@
+@using MoldeMVC_Core.Models
+@model DatosEmisor
+
+@{
+    ViewData["Title"] = "Detalle del emisor";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Detalle del emisor</h2>
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger small" role="alert">@TempData["Error"]</div>
+}
+@if (TempData["Exito"] != null)
+{
+    <div class="alert alert-success small" role="status">@TempData["Exito"]</div>
+}
+
+<div>
+    <hr />
+    <partial name="_DatosDatosEmisor" model="Model" />
+</div>
+<p>
+    @if (ViewBag.PuedeEditar)
+    {
+        @Html.ActionLink("Editar", "Edit", new { id = Model.Id }) <text>|</text>
+    }
+    @Html.ActionLink("Volver a la lista", "Index")
+</p>

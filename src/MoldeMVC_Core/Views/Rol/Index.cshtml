@@ -1,0 +1,68 @@
+@using MoldeMVC_Core.Models
+@model IEnumerable<Microsoft.AspNetCore.Identity.IdentityRole>
+@{
+    ViewData["Title"] = "Gestión de roles";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between mb-4 pb-3 border-bottom border-light-subtle gap-3">
+    <div>
+        <span class="badge bg-dark text-warning px-3 py-2 text-uppercase fw-semibold mb-2" style="letter-spacing: 1px; font-size: 0.75rem;">
+            Aerolínea VIP &middot; Seguridad
+        </span>
+        <h2 class="h3 fw-bold text-dark mb-1">Gestión de roles</h2>
+        <p class="text-secondary small mb-0">Roles de la tabla AspNetRoles. La asignación a usuarios se hace en «Usuarios, pasajeros y reservas».</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Admin" asp-action="Gestion" asp-route-tab="usuarios" class="btn btn-outline-secondary btn-sm px-3 py-2">Asignar roles</a>
+        <a asp-controller="Permiso" asp-action="Index" class="btn btn-outline-secondary btn-sm px-3 py-2">Permisos por rol</a>
+        <a asp-action="Create" class="btn btn-dark btn-sm px-3 py-2 fw-semibold">+ Crear rol</a>
+    </div>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger py-2 px-3 mb-3 small rounded-3 border-0 shadow-sm" role="alert">@TempData["Error"]</div>
+}
+@if (TempData["Exito"] != null)
+{
+    <div class="alert alert-success py-2 px-3 mb-3 small rounded-3 border-0 shadow-sm" role="status">@TempData["Exito"]</div>
+}
+
+<div class="card border border-light-subtle shadow-sm rounded-3">
+    <div class="card-body p-0">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-4">Rol</th>
+                    <th class="text-center">Usuarios</th>
+                    <th>Tipo</th>
+                    <th class="text-end pe-4">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var rol in Model)
+                {
+                    <tr>
+                        <td class="ps-4 fw-semibold text-dark">@rol.Name</td>
+                        <td class="text-center">@ViewBag.UsuariosPorRol[rol.Id]</td>
+                        <td><span class="badge @(MoldeMVC_Core.Utilitario.Roles.RolesUsuarios.Todos.Contains(rol.Name) ? "bg-dark text-warning" : "bg-light text-dark border")">@(MoldeMVC_Core.Utilitario.Roles.RolesUsuarios.Todos.Contains(rol.Name) ? "Sistema" : "Personalizado")</span></td>
+                        <td class="text-end pe-4">
+                            @if (!MoldeMVC_Core.Utilitario.Roles.RolesUsuarios.Todos.Contains(rol.Name))
+                            {
+                                <a asp-action="Edit" asp-route-id="@rol.Id" class="btn btn-outline-dark btn-sm px-3">Editar</a>
+                                <form asp-action="Delete" asp-route-id="@rol.Id" method="post" class="d-inline" onsubmit="return confirm('¿Seguro que desea eliminar este rol?');">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm px-3">Eliminar</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">Protegido</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

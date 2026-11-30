@@ -1,0 +1,60 @@
+@using MoldeMVC_Core.Models
+@model Aeronave
+
+@{
+    ViewData["Title"] = "Crear Aeronave";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom border-warning border-2">
+    <div>
+        <span class="badge bg-warning text-dark mb-1">Mantenimiento de Flota</span>
+        <h2 class="h3 mb-0 text-dark font-weight-bold">Registrar Nueva Aeronave</h2>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        &larr; Volver a la lista
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-body p-4">
+                <div class="alert alert-info border-info border-opacity-25 small mb-4" role="alert">
+                    <strong>Configuración automática:</strong> Los siete asientos físicos (1D, 2D, 2I, 3D, 3I, 4D y 4I) de la cabina se generarán automáticamente según el estándar de la flota.
+                </div>
+
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger small mb-3" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label for="matricula" class="form-label fw-bold">Matrícula de la Aeronave <span class="text-danger">*</span></label>
+                        <input type="text" name="matricula" id="matricula" class="form-control text-uppercase font-monospace" value="@Model.Matricula" placeholder="Ej. HC-VIP01" maxlength="15" required />
+                        <div class="form-text small">Código de matrícula oficial asignado al jet.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="modeloIdSql" class="form-label fw-bold">Modelo de Aeronave <span class="text-danger">*</span></label>
+                        @Html.DropDownList("modeloIdSql", (SelectList)ViewBag.Modelos, "-- Seleccione Modelo --", new { @class = "form-select", required = "required" })
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="estado" class="form-label fw-bold">Estado Operativo <span class="text-danger">*</span></label>
+                        @Html.DropDownList("estado", (SelectList)ViewBag.Estados, "-- Seleccione Estado --", new { @class = "form-select", required = "required" })
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-dark px-4">Guardar Registro</button>
+                        <a asp-action="Index" class="btn btn-light border px-4">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

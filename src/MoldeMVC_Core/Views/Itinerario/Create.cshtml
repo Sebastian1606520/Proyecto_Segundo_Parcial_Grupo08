@@ -1,0 +1,56 @@
+@using MoldeMVC_Core.Models
+@model Itinerario
+
+@{
+    ViewData["Title"] = "Crear itinerario";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom border-warning border-2">
+    <div>
+        <span class="badge bg-warning text-dark mb-1">Mantenimiento de Operaciones</span>
+        <h2 class="h3 mb-0 text-dark font-weight-bold">Crear Nuevo Itinerario</h2>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        &larr; Volver a la lista
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-body p-4">
+                <form asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger small mb-3" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" for="referencia">Referencia <span class="text-danger">*</span></label>
+                        <input type="text" name="referencia" id="referencia" class="form-control font-monospace text-uppercase" value="@Model.Referencia" maxlength="30" placeholder="IT-20261201" required />
+                        <div class="form-text small">Código de referencia único del itinerario.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold" for="nombre">Nombre <span class="text-danger">*</span></label>
+                        <input type="text" name="nombre" id="nombre" class="form-control" value="@Model.Nombre" maxlength="150" placeholder="Ej. Ruta Dominical Galápagos" required />
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold" for="estado">Estado <span class="text-danger">*</span></label>
+                        @Html.DropDownList("estado", (SelectList)ViewBag.Estados, new { @class = "form-select", required = "required" })
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-dark px-4">Crear Itinerario</button>
+                        <a asp-action="Index" class="btn btn-light border px-4">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

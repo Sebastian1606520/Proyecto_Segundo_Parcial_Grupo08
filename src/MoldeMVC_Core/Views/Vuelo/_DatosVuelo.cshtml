@@ -1,0 +1,25 @@
+@using MoldeMVC_Core.Models
+@model Vuelo
+
+<dl class="row">
+    <dt class="col-sm-3">Código</dt>
+    <dd class="col-sm-9">@Model.CodigoVuelo</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(model => model.FechaOperacion)</dt>
+    <dd class="col-sm-9">@Model.FechaOperacion.ToString("dd/MM/yyyy")</dd>
+
+    <dt class="col-sm-3">Ruta</dt>
+    <dd class="col-sm-9">@Model.CiudadOrigen (@Model.CodigoOrigen) → @Model.CiudadDestino (@Model.CodigoDestino)</dd>
+
+    <dt class="col-sm-3">Horario</dt>
+    <dd class="col-sm-9">@Model.HoraSalida.ToString(@"hh\:mm") – @Model.HoraLlegada.ToString(@"hh\:mm")</dd>
+
+    <dt class="col-sm-3">Tarifa</dt>
+    <dd class="col-sm-9">@Model.Ruta.TarifaReferencial.ToString("N2") USD</dd>
+
+    <dt class="col-sm-3">Aeronave</dt>
+    <dd class="col-sm-9">@(Model.Aeronave == null ? "Sin asignar" : Model.Aeronave.Matricula + " · " + Model.Aeronave.Fabricante + " " + Model.Aeronave.Modelo)</dd>
+
+    <dt class="col-sm-3">Estado</dt>
+    <dd class="col-sm-9">@Model.Estado</dd>
+</dl>

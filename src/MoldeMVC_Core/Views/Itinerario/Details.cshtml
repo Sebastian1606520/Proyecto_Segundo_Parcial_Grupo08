@@ -1,0 +1,139 @@
+@using MoldeMVC_Core.Models
+@model Itinerario
+
+@{
+    ViewData["Title"] = "Detalle del itinerario";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom border-warning border-2">
+    <div>
+        <span class="badge bg-warning text-dark mb-1">Mantenimiento de Operaciones</span>
+        <h2 class="h3 mb-0 text-dark font-weight-bold">Detalle del Itinerario</h2>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        &larr; Volver a la lista
+    </a>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show small shadow-sm mb-4" role="alert">
+        <strong>Error:</strong> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["Exito"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show small shadow-sm mb-4" role="alert">
+        <strong>Éxito:</strong> @TempData["Exito"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="row">
+    <!-- Ficha de Datos Principales del Itinerario -->
+    <div class="col-lg-5 mb-4">
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-header bg-dark text-white fw-bold d-flex justify-content-between align-items-center py-3">
+                <span>Información del Registro</span>
+                <span class="badge bg-warning text-dark font-monospace fs-6">@Model.Referencia</span>
+            </div>
+            <div class="card-body p-4">
+                <partial name="_DatosItinerario" model="Model" />
+            </div>
+            <div class="card-footer bg-light p-3 d-flex gap-2">
+                @if (ViewBag.PuedeEditar != null && ViewBag.PuedeEditar)
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-dark px-4">Editar Itinerario</a>
+                }
+                <a asp-action="Index" class="btn btn-outline-secondary px-4">Volver</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla y Formulario de Tramos -->
+    <div class="col-lg-7 mb-4">
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-header bg-dark text-white fw-bold py-3 d-flex justify-content-between align-items-center">
+                <span>Tramos del Itinerario</span>
+                <span class="badge bg-secondary font-monospace">@Model.Tramos.Count tramo(s)</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped align-middle mb-0">
+                        <thead class="table-light small text-uppercase">
+                            <tr>
+                                <th class="ps-3 text-center">Orden</th>
+                                <th>Vuelo</th>
+                                <th>Ruta</th>
+                                <th>Fecha y Horario</th>
+                                @if (ViewBag.PuedeEditar != null && ViewBag.PuedeEditar)
+                                {
+                                    <th class="text-end pe-3">Acción</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.Tramos.Any())
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center py-3 text-muted small">
+                                        No hay tramos registrados en este itinerario.
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var t in Model.Tramos.OrderBy(x => x.Orden))
+                                {
+                                    <tr>
+                                        <td class="ps-3 text-center fw-bold text-dark">@t.Orden</td>
+                                        <td class="font-monospace fw-bold">
+                                            @(t.Vuelo == null ? "No encontrado" : t.Vuelo.CodigoVuelo)
+                                        </td>
+                                        <td class="fw-semibold text-secondary">
+                                            @(t.Vuelo == null ? "—" : t.Vuelo.CodigoOrigen + " → " + t.Vuelo.CodigoDestino)
+                                        </td>
+                                        <td class="small">
+                                            @(t.Vuelo == null ? "—" : t.Vuelo.FechaOperacion.ToString("dd/MM/yyyy") + " · " + t.Vuelo.HoraSalida.ToString(@"hh\:mm"))
+                                        </td>
+                                        @if (ViewBag.PuedeEditar != null && ViewBag.PuedeEditar)
+                                        {
+                                            <td class="text-end pe-3">
+                                                <form asp-action="EliminarTramo" method="post" class="d-inline" onsubmit="return confirm('¿Quitar este tramo?');">
+                                                    <input type="hidden" name="itinerarioId" value="@Model.Id" />
+                                                    <input type="hidden" name="idSql" value="@t.IdSql" />
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm">Quitar</button>
+                                                </form>
+                                            </td>
+                                        }
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            @if (ViewBag.PuedeEditar != null && ViewBag.PuedeEditar)
+            {
+                <div class="card-footer bg-light p-3 border-top">
+                    <span class="fw-bold small d-block mb-2 text-dark">Agregar Nuevo Tramo</span>
+                    <form asp-action="AgregarTramo" method="post" class="row g-2 align-items-end">
+                        <input type="hidden" name="itinerarioId" value="@Model.Id" />
+                        
+                        <div class="col-md-8">
+                            <label class="form-label small fw-semibold" for="codigoVuelo">Código del vuelo</label>
+                            <input type="text" name="codigoVuelo" id="codigoVuelo" class="form-control form-control-sm font-monospace text-uppercase" placeholder="Ej. VIP00012" maxlength="10" required />
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-dark btn-sm w-100">+ Agregar tramo</button>
+                        </div>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+</div>
