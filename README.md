@@ -37,9 +37,13 @@ Sistema web monolítico MVC para la compra, reserva y administración de pasajes
 2. **SQL Server**: la aplicación crea la base `AerolineaVIP_Core_Identity` al arrancar (migración del molde). También está el script `database/Core_AerolineaVipIdentity.sql`.
    Debe ser una base nueva: si ya existe una con tablas AspNet de otro proyecto (por ejemplo del primer parcial), la migración falla.
    La cadena usa `Trusted_Connection=True`; si su servidor tiene nombre de instancia, cambie `Server=.` por `Server=.\\SQLEXPRESS`.
-3. Abrir `MoldeMVC_Core.slnx` en Visual Studio y ejecutar con el perfil **https**.
+3. Abrir `src/MoldeMVC_Core.slnx` en Visual Studio. La solución tiene dos proyectos: la aplicación (`MoldeMVC_Core`) y las pruebas (`MoldeMVC_Core.Pruebas`).
+   Al abrirla por primera vez después de descomprimir, Visual Studio puede tomar el proyecto de pruebas como principal y entonces no abre la página.
+   Para evitarlo: en el **Explorador de soluciones**, clic derecho sobre **MoldeMVC_Core** → **Establecer como proyecto de inicio**.
+   Después ejecutar con el perfil **https**.
 4. Los vuelos del script llegan hasta el 08/11/2026. Para tener vuelos futuros, ingrese como
    Administrador → **Administración → Administrar vuelos** → **Generar vuelos del rango**.
+5. Pruebas XUnit: **Prueba → Explorador de pruebas → Ejecutar todas**. Los requisitos y el informe de resultados están en `Pruebas/LEEME_Pruebas.md` y `Pruebas/Matriz_Casos_Prueba.md`.
 
 ## Usuarios de prueba (creados por código)
 
@@ -54,19 +58,66 @@ El registro público solo crea cuentas con rol **Pasajero**. Solo el Superusuari
 
 ## Login federado (Microsoft y GitHub)
 
-Configurado según la guía de clase. Para esta entrega las claves van en `appsettings.json`:
+Los botones de Microsoft y GitHub aparecen en las pantallas de inicio de sesión y de registro. Las cuentas creadas con Microsoft o GitHub reciben el rol **Pasajero**. Si la cuenta de GitHub tiene el correo oculto, el sistema lo pide antes de crear la cuenta.
+
+### Dónde están las claves
+
+Las claves reales **no se suben a GitHub**. `appsettings.json` solo trae valores de relleno:
 
 ```json
-"MicrosoftClientId": "ID_DE_APLICACION_CLIENTE",
-"MicrosoftSecretId": "VALOR_DEL_SECRETO",
-"GitHubClientId": "CLIENT_ID_DE_LA_OAUTH_APP",
-"GitHubClientSecret": "CLIENT_SECRET_DE_LA_OAUTH_APP",
+"MicrosoftClientId": "SIN_CONFIGURAR_USAR_USER_SECRETS",
+"MicrosoftSecretId": "SIN_CONFIGURAR_USAR_USER_SECRETS",
+"GitHubClientId": "SIN_CONFIGURAR_USAR_USER_SECRETS",
+"GitHubClientSecret": "SIN_CONFIGURAR_USAR_USER_SECRETS",
 ```
 
-- URI de redirección en Azure (Microsoft Entra ID): `https://localhost:7219/signin-microsoft`
-- En GitHub: *Settings → Developer settings → OAuth Apps → New OAuth App*, con Homepage URL `https://localhost:7219` y Authorization callback URL `https://localhost:7219/signin-github`
+Las claves reales van en **User Secrets**, que se guardan fuera del proyecto, en el perfil de Windows de cada desarrollador. ASP.NET Core lee primero `appsettings.json` y después User Secrets (en el entorno Development, que es el que usa Visual Studio). Cuando una clave está en los dos, gana User Secrets:
 
-Los botones de Microsoft y GitHub aparecen en las pantallas de inicio de sesión y de registro. Las cuentas creadas con Microsoft o GitHub reciben el rol **Pasajero**. Si la cuenta de GitHub tiene el correo oculto, el sistema lo pide antes de crear la cuenta.
+- **Con User Secrets configurados:** se usan las claves reales y el login federado funciona.
+- **Sin User Secrets:** se usan los valores de relleno. La aplicación abre y funciona completa; solo el ingreso con Microsoft o GitHub muestra un error del proveedor al pulsar su botón.
+
+Para cargarlas en Visual Studio: clic derecho en el proyecto `MoldeMVC_Core` → **Administrar secretos de usuario**, y pegar:
+
+```json
+{
+  "MicrosoftClientId": "ID_DE_APLICACION_CLIENTE",
+  "MicrosoftSecretId": "VALOR_DEL_SECRETO",
+  "GitHubClientId": "CLIENT_ID_DE_LA_OAUTH_APP",
+  "GitHubClientSecret": "CLIENT_SECRET_DE_LA_OAUTH_APP"
+}
+```
+
+O desde la terminal, en `src/MoldeMVC_Core`:
+
+```
+dotnet user-secrets set "MicrosoftClientId" "ID_DE_APLICACION_CLIENTE"
+dotnet user-secrets set "MicrosoftSecretId" "VALOR_DEL_SECRETO"
+dotnet user-secrets set "GitHubClientId" "CLIENT_ID_DE_LA_OAUTH_APP"
+dotnet user-secrets set "GitHubClientSecret" "CLIENT_SECRET_DE_LA_OAUTH_APP"
+```
+
+### Cómo obtener las credenciales de Microsoft
+
+1. Entrar a [portal.azure.com](https://portal.azure.com) → **Microsoft Entra ID** → **Registros de aplicaciones** → **Nuevo registro**.
+2. Poner un nombre y, en tipos de cuenta, elegir **Cuentas en cualquier directorio organizativo y cuentas personales de Microsoft**.
+3. En **URI de redirección**, elegir **Web** y escribir `https://localhost:7219/signin-microsoft`. Pulsar **Registrar**.
+4. En **Información general**, copiar el **Id. de aplicación (cliente)**: es `MicrosoftClientId`.
+5. En **Certificados y secretos** → **Nuevo secreto de cliente**, crear el secreto y copiar su **Valor** (no el «Id. de secreto»): es `MicrosoftSecretId`. El valor solo se muestra una vez.
+
+### Cómo obtener las credenciales de GitHub
+
+1. En GitHub: **Settings** → **Developer settings** → **OAuth Apps** → **New OAuth App**.
+2. Completar:
+   - **Homepage URL:** `https://localhost:7219`
+   - **Authorization callback URL:** `https://localhost:7219/signin-github`
+3. Pulsar **Register application** y copiar el **Client ID**: es `GitHubClientId`.
+4. Pulsar **Generate a new client secret** y copiar el secreto: es `GitHubClientSecret`. Solo se muestra una vez.
+
+Las dos direcciones usan el puerto 7219 del perfil **https** de `launchSettings.json`. Si se cambia el puerto, hay que cambiarlo también en Azure y en GitHub.
+
+### Entrega al docente
+
+En el ZIP compartido con el docente, `appsettings.json` ya tiene puestas las claves reales en lugar de los valores de relleno, para que pueda probar el login federado sin configurar User Secrets. Esas claves no están en este repositorio.
 
 ## Documentación
 
