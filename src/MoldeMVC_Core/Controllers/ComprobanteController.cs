@@ -62,6 +62,21 @@ namespace MoldeMVC_Core.Controllers
             if (!string.IsNullOrEmpty(tipo)) comprobantes = comprobantes.Where(c => c.Tipo == tipo).ToList();
             comprobantes = comprobantes.OrderByDescending(c => c.FechaEmision).ThenBy(c => c.Tipo).ToList();
 
+            // Comprobantes de check-in (MOD-08): asignaciones con check-in de las reservas permitidas
+            var conCheckIn = await _context.Asignaciones.Find(a => ids.Contains(a.ReservaId) && a.CheckIn != null).ToListAsync();
+            if (desde.HasValue) conCheckIn = conCheckIn.Where(a => a.CheckIn!.FechaRegistro >= desde.Value.Date).ToList();
+            if (hasta.HasValue) conCheckIn = conCheckIn.Where(a => a.CheckIn!.FechaRegistro < hasta.Value.Date.AddDays(1)).ToList();
+            var vueloIdsCheckIn = conCheckIn.Select(a => a.VueloId).Distinct().ToList();
+            var vuelosCheckIn = await _context.Vuelos.Find(v => vueloIdsCheckIn.Contains(v.Id)).ToListAsync();
+            var pasajeroIdsCheckIn = conCheckIn.Select(a => a.PasajeroId).Distinct().ToList();
+            var pasajerosCheckIn = await _context.Pasajeros.Find(p => pasajeroIdsCheckIn.Contains(p.Id)).ToListAsync();
+            foreach (var a in conCheckIn) a.Vuelo = vuelosCheckIn.FirstOrDefault(v => v.Id == a.VueloId);
+            ViewBag.CheckIns = string.IsNullOrEmpty(tipo)
+                ? conCheckIn.Where(a => a.Vuelo != null).OrderByDescending(a => a.CheckIn!.FechaRegistro).ToList()
+                : new List<Asignacion>();
+            ViewBag.NombresCheckIn = pasajerosCheckIn.ToDictionary(p => p.Id!, p => p.NombreCompleto);
+            ViewBag.ReservasCheckIn = reservas.ToDictionary(r => r.Id!, r => r.Codigo);
+
             ViewBag.Desde = desde?.ToString("yyyy-MM-dd") ?? "";
             ViewBag.Hasta = hasta?.ToString("yyyy-MM-dd") ?? "";
             ViewBag.Tipo = tipo ?? "";

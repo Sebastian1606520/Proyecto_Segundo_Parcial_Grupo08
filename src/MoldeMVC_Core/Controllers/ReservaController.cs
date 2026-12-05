@@ -1,6 +1,5 @@
 using MongoDB.Bson;
 using System.Security.Claims;
-using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -179,6 +178,12 @@ namespace MoldeMVC_Core.Controllers
                 return RedirectToAction("Buscar", "Vuelo");
             }
 
+            return VistaPasajeros(tramos, null);
+        }
+
+        // Carga la pantalla 9. Si hubo un error, conserva lo que el usuario escribió y muestra el mensaje
+        private IActionResult VistaPasajeros(List<Vuelo> tramos, List<Pasajero>? ingresados)
+        {
             var asientos = AsientosDeSesion(tramos.Count);
             var codigosPorPasajero = new List<List<string>>();
             for (int i = 0; i < asientos[0].Count; i++)
@@ -186,23 +191,20 @@ namespace MoldeMVC_Core.Controllers
                 codigosPorPasajero.Add(asientos.Where(a => i < a.Count).Select(a => CodigoAsiento(a[i])).ToList());
             }
 
-            var ingresados = TempData["PasajerosIngresados"] as string;
-
             ViewBag.Tramos = tramos;
             ViewBag.UltimoTramo = tramos.Last();
             ViewBag.EsItinerario = tramos.Count > 1;
             ViewBag.CodigosPorPasajero = codigosPorPasajero;
             ViewBag.TotalPasajeros = codigosPorPasajero.Count;
-            ViewBag.PasajerosIngresados = ingresados == null ? null : JsonSerializer.Deserialize<List<Pasajero>>(ingresados);
-            return View(tramos.First());
+            ViewBag.PasajerosIngresados = ingresados;
+            return View("Pasajeros", tramos.First());
         }
 
-        // Vuelve a la pantalla 9 conservando lo que el usuario escribió
-        private IActionResult VolverAPasajeros(List<Pasajero> pasajeros, string mensaje)
+        // Vuelve a la pantalla 9 (sin redirigir) con el mensaje de error
+        private IActionResult VolverAPasajeros(List<Vuelo> tramos, List<Pasajero> pasajeros, string mensaje)
         {
             TempData["Error"] = mensaje;
-            TempData["PasajerosIngresados"] = JsonSerializer.Serialize(pasajeros);
-            return RedirectToAction(nameof(Pasajeros));
+            return VistaPasajeros(tramos, pasajeros);
         }
 
         [HttpPost]
@@ -218,17 +220,22 @@ namespace MoldeMVC_Core.Controllers
 
             var asientos = AsientosDeSesion(tramos.Count);
             if (pasajeros == null || pasajeros.Count != asientos[0].Count)
-                return VolverAPasajeros(pasajeros ?? new List<Pasajero>(), "Debe completar la información de todos los pasajeros.");
+                return VolverAPasajeros(tramos, pasajeros ?? new List<Pasajero>(), "Debe completar la información de todos los pasajeros.");
 
+            // Data Annotations (PasajeroMetadata): los mensajes se listan arriba del formulario
+            if (!ModelState.IsValid)
+                return VolverAPasajeros(tramos, pasajeros, "Revise los datos de los pasajeros.");
+
+            // Reglas adicionales: cédula con módulo 10, solo letras, fecha de nacimiento
             for (int i = 0; i < pasajeros.Count; i++)
             {
                 string? error = pasajeros[i].ValidarDatosCompletos(i + 1);
-                if (error != null) return VolverAPasajeros(pasajeros, error);
+                if (error != null) return VolverAPasajeros(tramos, pasajeros, error);
             }
 
             var documentos = pasajeros.Select(p => p.TipoDocumento.Codigo + "|" + p.NumeroDocumento).ToList();
             if (documentos.Distinct().Count() != documentos.Count)
-                return VolverAPasajeros(pasajeros, "No puede ingresar el mismo número de documento para más de un pasajero.");
+                return VolverAPasajeros(tramos, pasajeros, "No puede ingresar el mismo número de documento para más de un pasajero.");
 
             // Se reutiliza el pasajero si ya existe ese documento; si no, se registra
             var ids = new List<string>();
@@ -359,8 +366,13 @@ namespace MoldeMVC_Core.Controllers
             Reserva? reserva = await CrearReservaAsync(titular, tramos, asientos, pasajerosIds, ahora, expiracion.Value);
             if (reserva == null)
             {
-                TempData["Error"] = "No se pudo registrar la reserva. Intente nuevamente.";
-                return RedirectToAction(nameof(Confirmar));
+                string mensaje = _conflictoAsiento
+                    ? "Otro cliente acaba de reservar uno de los asientos elegidos. Elija otros asientos."
+                    : "No se pudo registrar la reserva. Intente nuevamente.";
+                TempData["Error"] = mensaje;
+                return _conflictoAsiento
+                    ? RedirectToAction(nameof(SeleccionAsiento), new { id = tramos[0].Id, pasajeros = pasajerosIds.Count })
+                    : RedirectToAction(nameof(Confirmar));
             }
 
             LimpiarOperacion();
@@ -649,6 +661,9 @@ namespace MoldeMVC_Core.Controllers
             return cliente.Id;
         }
 
+        // true si CrearReservaAsync se deshizo porque otra solicitud ganó el asiento (RF-050)
+        private bool _conflictoAsiento;
+
         // Una asignación por pasajero y por tramo (DP-09), en morado (PENDIENTE).
         // MongoDB sin réplica no tiene transacciones: si fallan los asientos se elimina la reserva.
         private async Task<Reserva?> CrearReservaAsync(string usuarioId, List<Vuelo> tramos,
@@ -688,6 +703,24 @@ namespace MoldeMVC_Core.Controllers
                     }
                 }
                 await _context.Asignaciones.InsertManyAsync(asignaciones);
+
+                // RF-050 (CP-013): si otra solicitud tomó el mismo asiento o el mismo pasajero en ese vuelo
+                // casi al mismo tiempo, se queda la que se guardó primero (menor idSql) y esta se deshace
+                foreach (Asignacion mia in asignaciones)
+                {
+                    bool ganoOtra = await _context.Asignaciones.Find(a => a.VueloId == mia.VueloId
+                            && a.ReservaId != reserva.Id
+                            && (a.NumeroAsiento == mia.NumeroAsiento || a.PasajeroId == mia.PasajeroId)
+                            && (a.Estado == "PENDIENTE" || a.Estado == "CONFIRMADA")
+                            && a.IdSql < mia.IdSql).AnyAsync();
+                    if (ganoOtra)
+                    {
+                        await _context.Asignaciones.DeleteManyAsync(a => a.ReservaId == reserva.Id);
+                        await _context.Reservas.DeleteOneAsync(r => r.Id == reserva.Id);
+                        _conflictoAsiento = true;
+                        return null;
+                    }
+                }
                 return reserva;
             }
             catch (MongoException)

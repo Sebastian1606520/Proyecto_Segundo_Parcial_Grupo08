@@ -124,7 +124,14 @@ namespace MoldeMVC_Core.Controllers
                     FechaRegistro = DateTime.Now,
                     Estado = "COMPLETADO"
                 };
-                await _context.Asignaciones.UpdateOneAsync(x => x.Id == a.Id, Builders<Asignacion>.Update.Set(x => x.CheckIn, checkIn));
+                // Solo si aún no tiene check-in (un segundo envío no registra otro)
+                UpdateResult resultado = await _context.Asignaciones.UpdateOneAsync(x => x.Id == a.Id && x.CheckIn == null,
+                    Builders<Asignacion>.Update.Set(x => x.CheckIn, checkIn));
+                if (resultado.ModifiedCount == 0)
+                {
+                    rechazados.Add(nombre);
+                    continue;
+                }
                 registrados.Add(nombre);
             }
 
@@ -134,6 +141,29 @@ namespace MoldeMVC_Core.Controllers
                 TempData["Error"] = "No se pudo registrar el check-in de " + string.Join(", ", rechazados) + " porque ya no es elegible.";
 
             return RedirectToAction(nameof(Index), new { codigo, documento });
+        }
+
+        // ===================== Comprobante de check-in (MOD-08) =====================
+
+        // GET: /CheckIn/Pase/{id de la asignación}
+        [HttpGet]
+        public async Task<IActionResult> Pase(string? id)
+        {
+            if (!MongoDB.Bson.ObjectId.TryParse(id, out _)) return NotFound();
+            Asignacion? asignacion = await _context.Asignaciones.Find(a => a.Id == id).FirstOrDefaultAsync();
+            if (asignacion == null || !asignacion.TieneCheckIn) return NotFound();
+
+            Reserva? reserva = await _context.Reservas.Find(r => r.Id == asignacion.ReservaId).FirstOrDefaultAsync();
+            if (reserva == null || !PuedeGestionar(reserva)) return NotFound();
+
+            asignacion.Vuelo = await _context.Vuelos.Find(v => v.Id == asignacion.VueloId).FirstOrDefaultAsync();
+            if (asignacion.Vuelo == null) return NotFound();
+
+            ViewBag.Reserva = reserva;
+            ViewBag.Pasajero = await _context.Pasajeros.Find(p => p.Id == asignacion.PasajeroId).FirstOrDefaultAsync();
+            ViewBag.CodigoAsiento = CodigosAsiento[Math.Clamp(asignacion.NumeroAsiento, 0, 7)];
+            ViewBag.Emisor = await _context.DatosEmisor.Find(_ => true).FirstOrDefaultAsync();
+            return View(asignacion);
         }
 
         // ===================== Métodos de apoyo =====================

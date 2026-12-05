@@ -220,7 +220,13 @@
                                         <span class="text-muted">Salida @ViewBag.Vuelos[a.VueloId].HoraSalida.ToString(@"hh\:mm")</span>
                                     </td>
                                     <td class="text-center"><span class="seat-badge">@(ViewBag.CodigosAsiento[a.Id!])</span></td>
-                                    <td><span class="eleg-badge @a.ClaseElegibilidad">@(a.EsElegible ? "Elegible" : a.Elegibilidad)</span></td>
+                                    <td>
+                                        <span class="eleg-badge @a.ClaseElegibilidad">@(a.EsElegible ? "Elegible" : a.Elegibilidad)</span>
+                                        @if (a.TieneCheckIn)
+                                        {
+                                            <a href="@Url.Action("Pase", "CheckIn", new { id = a.Id })" class="d-block small mt-1">Ver comprobante</a>
+                                        }
+                                    </td>
                                 </tr>
                             }
                         </tbody>
@@ -243,6 +249,10 @@
                             <div class="small mb-2">@ViewBag.Vuelos[a.VueloId].CiudadOrigen &rarr; @ViewBag.Vuelos[a.VueloId].CiudadDestino</div>
                             <div class="d-flex justify-content-between align-items-center">
                                 <span class="eleg-badge @a.ClaseElegibilidad">@(a.EsElegible ? "Elegible" : a.Elegibilidad)</span>
+                                @if (a.TieneCheckIn)
+                                {
+                                    <a href="@Url.Action("Pase", "CheckIn", new { id = a.Id })" class="small">Ver comprobante</a>
+                                }
                                 @if (a.EsElegible)
                                 {
                                     <div class="form-check mb-0">

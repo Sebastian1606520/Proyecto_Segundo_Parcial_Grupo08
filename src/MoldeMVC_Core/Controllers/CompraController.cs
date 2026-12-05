@@ -121,8 +121,11 @@ namespace MoldeMVC_Core.Controllers
             {
                 // Los datos de la tarjeta nunca se reenvían a la vista
                 TempData["Error"] = error;
-                return RedirectToAction(nameof(Pagar), new { id = reservaId });
+                return error == YaPagada
+                    ? RedirectToAction(nameof(Confirmacion), new { id = reservaId })
+                    : RedirectToAction(nameof(Pagar), new { id = reservaId });
             }
+
 
             return RedirectToAction(nameof(Confirmacion), new { id = reservaId });
         }
@@ -335,7 +338,7 @@ namespace MoldeMVC_Core.Controllers
         // Devuelve null si la reserva puede pagarse, o el motivo por el que no (RG-16 y RG-17)
         private async Task<string?> MotivoNoPagableAsync(Reserva r)
         {
-            if (r.Estado == "CONFIRMADA") return "Esta reserva ya fue pagada.";
+            if (r.Estado == "CONFIRMADA") return YaPagada;
             if (r.Estado != "PENDIENTE") return "Esta reserva no se encuentra pendiente de pago.";
 
             if (r.EstaVencida)
@@ -384,13 +387,23 @@ namespace MoldeMVC_Core.Controllers
             if (numero.EndsWith("0000"))
                 return "Pago simulado rechazado. La reserva sigue pendiente; puede intentar con otra tarjeta.";
 
-            await RegistrarPagoAprobadoAsync(reserva, metodo.Codigo, marca.Codigo, numero, titular);
+            // RF-034 (CP-028): si llegó un segundo envío del mismo pago, no se cobra dos veces
+            if (!await RegistrarPagoAprobadoAsync(reserva, metodo.Codigo, marca.Codigo, numero, titular))
+                return YaPagada;
             return null;
         }
 
-        // Compra + pago + reserva confirmada + comprobantes (RG-18)
-        private async Task RegistrarPagoAprobadoAsync(Reserva reserva, string metodo, string marca, string numero, string titular)
+        private const string YaPagada = "Esta reserva ya fue pagada.";
+
+        // Compra + pago + reserva confirmada + comprobantes (RG-18).
+        // Primero se confirma la reserva solo si sigue PENDIENTE: si dos envíos llegan juntos, solo uno la cambia
+        // y el otro devuelve false sin registrar un segundo pago.
+        private async Task<bool> RegistrarPagoAprobadoAsync(Reserva reserva, string metodo, string marca, string numero, string titular)
         {
+            UpdateResult confirmada = await _context.Reservas.UpdateOneAsync(r => r.Id == reserva.Id && r.Estado == "PENDIENTE",
+                Builders<Reserva>.Update.Set(r => r.Estado, "CONFIRMADA"));
+            if (confirmada.ModifiedCount == 0) return false;
+
             DateTime ahora = DateTime.Now;
             decimal total = reserva.ImporteTotal;
 
@@ -444,10 +457,10 @@ namespace MoldeMVC_Core.Controllers
             if (compra.Id == null) await _context.Compras.InsertOneAsync(compra);
             else await _context.Compras.ReplaceOneAsync(c => c.Id == compra.Id, compra);
 
-            // Reserva y asientos confirmados (asientos en rojo)
-            await _context.Reservas.UpdateOneAsync(r => r.Id == reserva.Id, Builders<Reserva>.Update.Set(r => r.Estado, "CONFIRMADA"));
+            // Asientos confirmados (asientos en rojo)
             await _context.Asignaciones.UpdateManyAsync(a => a.ReservaId == reserva.Id && a.Estado == "PENDIENTE",
                 Builders<Asignacion>.Update.Set(a => a.Estado, "CONFIRMADA"));
+            return true;
         }
 
         private async Task<int> ContarComprobantesAsync(string tipo)

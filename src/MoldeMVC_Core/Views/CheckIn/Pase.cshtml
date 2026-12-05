@@ -1,0 +1,96 @@
+@using MoldeMVC_Core.Models
+@model Asignacion
+@{
+    ViewData["Title"] = "Comprobante de check-in";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<main class="container py-5" style="max-width: 760px;">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 d-print-none">
+        <a href="@Url.Action("Index", "CheckIn", new { codigo = ViewBag.Reserva.Codigo, documento = ViewBag.Pasajero?.NumeroDocumento })" class="btn btn-outline-secondary btn-sm px-3">
+            &larr; Volver al check-in
+        </a>
+        <button type="button" id="btnImprimirPase" class="btn btn-dark btn-sm px-3 fw-semibold">Imprimir</button>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+        <div class="bg-dark text-white p-4 d-flex justify-content-between align-items-center">
+            <div>
+                <span class="text-warning small text-uppercase fw-semibold" style="letter-spacing: 1px;">Aerolínea VIP</span>
+                <h2 class="h4 fw-bold mb-0">Comprobante de check-in</h2>
+            </div>
+            <div class="text-end">
+                <div class="small text-secondary">N.º de pase</div>
+                <div class="fw-bold font-monospace text-warning">@Model.NumeroPase</div>
+            </div>
+        </div>
+
+        <div class="p-4">
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-md-7">
+                    <div class="small text-secondary">Pasajero</div>
+                    <div class="fw-bold text-dark fs-5">@ViewBag.Pasajero?.NombreCompleto</div>
+                    <div class="small text-muted">@ViewBag.Pasajero?.TipoDocumento.Codigo @ViewBag.Pasajero?.NumeroDocumento</div>
+                </div>
+                <div class="col-12 col-md-5 text-md-end">
+                    <div class="small text-secondary">Reserva</div>
+                    <div class="fw-bold font-monospace">@ViewBag.Reserva.Codigo</div>
+                </div>
+            </div>
+
+            <div class="border rounded-3 p-3 mb-4">
+                <div class="row g-3 text-center align-items-center">
+                    <div class="col-4">
+                        <div class="display-6 fw-bold">@(Model.Vuelo!.CodigoOrigen)</div>
+                        <div class="small text-secondary">@Model.Vuelo.CiudadOrigen</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="small text-secondary">Vuelo</div>
+                        <div class="fw-bold">@Model.Vuelo.CodigoVuelo</div>
+                        <div class="small">&#9992;</div>
+                    </div>
+                    <div class="col-4">
+                        <div class="display-6 fw-bold">@Model.Vuelo.CodigoDestino</div>
+                        <div class="small text-secondary">@Model.Vuelo.CiudadDestino</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 text-center mb-4">
+                <div class="col-6 col-md-3">
+                    <div class="small text-secondary">Fecha</div>
+                    <div class="fw-bold">@Model.Vuelo.FechaOperacion.ToString("dd/MM/yyyy")</div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="small text-secondary">Salida</div>
+                    <div class="fw-bold">@Model.Vuelo.HoraSalida.ToString(@"hh\:mm")</div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="small text-secondary">Asiento</div>
+                    <div class="fw-bold fs-5 text-warning bg-dark rounded px-2 d-inline-block">@ViewBag.CodigoAsiento</div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="small text-secondary">Aeronave</div>
+                    <div class="fw-bold">@(Model.Vuelo.Aeronave?.Matricula ?? "—")</div>
+                </div>
+            </div>
+
+            <p class="small text-secondary mb-1">
+                Check-in registrado el <strong class="text-dark">@(Model.CheckIn!.FechaRegistro.ToString("dd/MM/yyyy HH:mm"))</strong>.
+            </p>
+            <p class="small text-secondary mb-0">
+                Preséntese en la sala VIP antes del cierre de embarque (@Reserva.CheckInCierreMin minutos antes de la salida).
+            </p>
+        </div>
+
+        <div class="bg-light border-top p-3 small text-secondary">
+            &#9432;
+            @(ViewBag.Emisor != null && !string.IsNullOrEmpty(ViewBag.Emisor.LeyendaComprobante) ? ViewBag.Emisor.LeyendaComprobante : "Comprobante académico de una operación simulada.")
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <script src="~/js/checkin-pase.js" asp-append-version="true"></script>
+}
