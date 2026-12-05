@@ -8,6 +8,7 @@ using MoldeMVC_Core.Data;
 using MoldeMVC_Core.Models;
 using MoldeMVC_Core.Models.Utilitario;
 using MoldeMVC_Core.Utilitario.Permisos;
+using MoldeMVC_Core.Utilitario.Calculos;
 
 namespace MoldeMVC_Core.Controllers
 {
@@ -117,7 +118,7 @@ namespace MoldeMVC_Core.Controllers
             await _context.Aeronaves.ReplaceOneAsync(a => a.Id == id, aeronave);
 
             // La copia embebida en los vuelos futuros se actualiza con la nueva matrícula
-            await _context.Vuelos.UpdateManyAsync(v => v.Aeronave != null && v.Aeronave.AeronaveId == id && v.FechaOperacion >= DateTime.Today,
+            await _context.Vuelos.UpdateManyAsync(v => v.Aeronave != null && v.Aeronave.AeronaveId == id && v.FechaOperacion >= Fechas.Hoy,
                 Builders<Vuelo>.Update.Set(v => v.Aeronave!.Matricula, aeronave.Matricula));
 
             TempData["Exito"] = "Aeronave " + aeronave.Matricula + " actualizada.";

@@ -12,6 +12,7 @@ using MongoDB.Driver;
 using MoldeMVC_Core.Data;
 using MoldeMVC_Core.Models;
 using MoldeMVC_Core.Utilitario.Roles;
+using MoldeMVC_Core.Utilitario.Calculos;
 
 namespace MoldeMVC_Core.Controllers
 {
@@ -58,7 +59,7 @@ namespace MoldeMVC_Core.Controllers
             }
             ViewBag.Mantenimientos = mantenimientos;
 
-            var hoy = DateTime.Today;
+            var hoy = Fechas.Hoy;
             var proximos = await _context.Vuelos
                 .Find(v => v.FechaOperacion >= hoy && v.FechaOperacion <= hoy.AddDays(7) && v.Estado != "CANCELADO" && v.Aeronave != null)
                 .ToListAsync();
@@ -89,11 +90,13 @@ namespace MoldeMVC_Core.Controllers
         [Authorize(Roles = Administrativos)]
         public async Task<IActionResult> Vuelos(string? tab, DateTime? desde, DateTime? hasta, string? rutaId, string? estado, string? editar, bool conflictos = false)
         {
+            desde = Fechas.ParaMongo(desde);
+            hasta = Fechas.ParaMongo(hasta);
             if (!ObjectId.TryParse(rutaId, out _)) rutaId = null;
             if (!ObjectId.TryParse(editar, out _)) editar = null;
             tab = tab == "frecuencias" || tab == "itinerarios" ? tab : "vuelos";
-            var fDesde = (desde ?? DateTime.Today).Date;
-            var fHasta = (hasta ?? DateTime.Today.AddDays(13)).Date;
+            var fDesde = (desde ?? Fechas.Hoy).Date;
+            var fHasta = (hasta ?? Fechas.Hoy.AddDays(13)).Date;
             if (fHasta < fDesde)
             {
                 ViewBag.ErrorFiltro = "La fecha «Hasta» no puede ser anterior a la fecha «Desde».";
@@ -200,6 +203,8 @@ namespace MoldeMVC_Core.Controllers
         [Authorize(Roles = Administrativos)]
         public async Task<IActionResult> GenerarVuelos(DateTime? desde, DateTime? hasta)
         {
+            desde = Fechas.ParaMongo(desde);
+            hasta = Fechas.ParaMongo(hasta);
             string? fDesde = desde?.ToString("yyyy-MM-dd");
             string? fHasta = hasta?.ToString("yyyy-MM-dd");
             if (desde == null || hasta == null || hasta < desde || (hasta.Value - desde.Value).TotalDays > 365)
@@ -270,7 +275,7 @@ namespace MoldeMVC_Core.Controllers
         public async Task<IActionResult> Aeronaves(string? id, bool editar = false)
         {
             if (!ObjectId.TryParse(id, out _)) id = null;
-            var hoy = DateTime.Today;
+            var hoy = Fechas.Hoy;
             var aeronaves = await _context.Aeronaves.Find(_ => true).SortBy(a => a.Matricula).ToListAsync();
             var futuros = await _context.Vuelos
                 .Find(v => v.Aeronave != null && v.FechaOperacion >= hoy && v.Estado != "CANCELADO")
@@ -350,11 +355,11 @@ namespace MoldeMVC_Core.Controllers
                 .Set(a => a.Estado, estadoAeronaveCodigo));
 
             // La copia embebida en los vuelos futuros se actualiza con la nueva matrícula
-            await _context.Vuelos.UpdateManyAsync(v => v.Aeronave != null && v.Aeronave.AeronaveId == aeronaveId && v.FechaOperacion >= DateTime.Today,
+            await _context.Vuelos.UpdateManyAsync(v => v.Aeronave != null && v.Aeronave.AeronaveId == aeronaveId && v.FechaOperacion >= Fechas.Hoy,
                 Builders<Vuelo>.Update.Set(v => v.Aeronave!.Matricula, matricula));
 
             long vuelosProximos = await _context.Vuelos.CountDocumentsAsync(v => v.Aeronave != null && v.Aeronave.AeronaveId == aeronaveId
-                && v.FechaOperacion >= DateTime.Today && v.Estado != "CANCELADO" && v.Estado != "COMPLETADO");
+                && v.FechaOperacion >= Fechas.Hoy && v.Estado != "CANCELADO" && v.Estado != "COMPLETADO");
             string aviso = estadoAeronaveCodigo == "NO_DISPONIBLE" && vuelosProximos > 0
                 ? " Atención: tiene " + vuelosProximos + " vuelos próximos asignados; reasígnelos en la pantalla 18."
                 : "";
@@ -614,7 +619,7 @@ namespace MoldeMVC_Core.Controllers
         {
             if (!string.IsNullOrEmpty(pasajeroId) && !ObjectId.TryParse(pasajeroId, out _)) return NotFound();
             var pasajero = string.IsNullOrEmpty(pasajeroId)
-                ? new Pasajero { FechaRegistro = DateTime.Now }
+                ? new Pasajero { FechaRegistro = Fechas.Ahora }
                 : await _context.Pasajeros.Find(p => p.Id == pasajeroId).FirstOrDefaultAsync();
             if (pasajero == null)
             {
@@ -630,7 +635,7 @@ namespace MoldeMVC_Core.Controllers
             pasajero.NumeroDocumento = numeroDocumento ?? "";
             pasajero.Nombres = nombres ?? "";
             pasajero.Apellidos = apellidos ?? "";
-            pasajero.FechaNacimiento = fechaNacimiento;
+            pasajero.FechaNacimiento = Fechas.ParaMongo(fechaNacimiento);
             pasajero.Correo = correo;
             pasajero.Telefono = telefono;
 
@@ -686,11 +691,13 @@ namespace MoldeMVC_Core.Controllers
         [Authorize(Roles = Administrativos)]
         public async Task<IActionResult> Reportes(string? consulta, DateTime? desde, DateTime? hasta, string? rutaId, string? aeronaveId, string? estado)
         {
+            desde = Fechas.ParaMongo(desde);
+            hasta = Fechas.ParaMongo(hasta);
             if (!ObjectId.TryParse(rutaId, out _)) rutaId = null;
             if (!ObjectId.TryParse(aeronaveId, out _)) aeronaveId = null;
             consulta = consulta == "reservas" || consulta == "pagos" ? consulta : "ocupacion";
-            var fDesde = (desde ?? DateTime.Today.AddDays(-30)).Date;
-            var fHasta = (hasta ?? DateTime.Today.AddDays(30)).Date;
+            var fDesde = (desde ?? Fechas.Hoy.AddDays(-30)).Date;
+            var fHasta = (hasta ?? Fechas.Hoy.AddDays(30)).Date;
             if (fHasta < fDesde)
             {
                 ViewBag.ErrorFiltro = "La fecha «Hasta» no puede ser anterior a la fecha «Desde».";

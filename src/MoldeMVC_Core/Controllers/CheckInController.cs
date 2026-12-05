@@ -5,6 +5,7 @@ using MongoDB.Driver;
 using MoldeMVC_Core.Data;
 using MoldeMVC_Core.Models;
 using System.Text.RegularExpressions;
+using MoldeMVC_Core.Utilitario.Calculos;
 
 namespace MoldeMVC_Core.Controllers
 {
@@ -118,10 +119,11 @@ namespace MoldeMVC_Core.Controllers
                     continue;
                 }
 
+                // Uso de Fechas.Ahora para guardar en UTC en MongoDB sin desfases
                 CheckIn checkIn = new CheckIn
                 {
                     IdSql = await _context.SiguienteIdCheckInAsync(),
-                    FechaRegistro = DateTime.Now,
+                    FechaRegistro = Fechas.Ahora,
                     Estado = "COMPLETADO"
                 };
                 await _context.Asignaciones.UpdateOneAsync(x => x.Id == a.Id, Builders<Asignacion>.Update.Set(x => x.CheckIn, checkIn));
