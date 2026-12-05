@@ -109,6 +109,7 @@
 
     <form id="formRegistroPasajeros" action="@Url.Action("Pasajeros", "Reserva")" method="post">
         @Html.AntiForgeryToken()
+        <div asp-validation-summary="All" class="text-danger small mb-3"></div>
 
         <div class="row g-4 align-items-start">
 
