@@ -573,6 +573,39 @@ namespace MoldeMVC_Core.Controllers
             return RedirectToAction(nameof(Gestion), new { tab = "usuarios" });
         }
 
+        // MOD-10: eliminación de cuentas (solo Superusuario).
+        // Integridad: no se elimina la propia cuenta ni una cuenta con reservas (UsuarioId en MongoDB).
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = RolesUsuarios.Superusuario)]
+        public async Task<IActionResult> EliminarUsuario(string userId)
+        {
+            var usuario = await _userManager.FindByIdAsync(userId);
+            string? error = null;
+            if (usuario == null)
+                error = "El usuario no existe.";
+            else if (userId == User.FindFirstValue(ClaimTypes.NameIdentifier))
+                error = "No puede eliminar su propia cuenta.";
+            else if (await _context.Reservas.Find(r => r.UsuarioId == userId).AnyAsync())
+                error = "No se puede eliminar: la cuenta tiene reservas registradas. Puede cambiarle el rol.";
+
+            if (error != null)
+            {
+                TempData["Error"] = error;
+                return RedirectToAction(nameof(Gestion), new { tab = "usuarios" });
+            }
+
+            var resultado = await _userManager.DeleteAsync(usuario!);
+            if (!resultado.Succeeded)
+            {
+                TempData["Error"] = "No se eliminó la cuenta: " + string.Join(" ", resultado.Errors.Select(e => e.Description));
+                return RedirectToAction(nameof(Gestion), new { tab = "usuarios" });
+            }
+
+            TempData["Exito"] = "Cuenta " + usuario!.UserName + " eliminada.";
+            return RedirectToAction(nameof(Gestion), new { tab = "usuarios" });
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = Administrativos)]
