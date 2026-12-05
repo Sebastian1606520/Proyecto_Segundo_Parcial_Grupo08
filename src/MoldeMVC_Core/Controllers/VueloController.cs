@@ -8,6 +8,7 @@ using MoldeMVC_Core.Data;
 using MoldeMVC_Core.Models;
 using MoldeMVC_Core.Models.Utilitario;
 using MoldeMVC_Core.Utilitario.Permisos;
+using MoldeMVC_Core.Utilitario.Calculos;
 
 namespace MoldeMVC_Core.Controllers
 {
@@ -40,6 +41,7 @@ namespace MoldeMVC_Core.Controllers
         // GET: Vuelo/Resultados (Pantalla 6)
         public async Task<IActionResult> Resultados(string? origenId, string? destinoId, DateTime? fecha, int pasajeros = 1)
         {
+            fecha = Fechas.ParaMongo(fecha);
             if (!ObjectId.TryParse(origenId, out _)) origenId = null;
             if (!ObjectId.TryParse(destinoId, out _)) destinoId = null;
             if (string.IsNullOrEmpty(origenId) || string.IsNullOrEmpty(destinoId) || fecha == null)
@@ -181,6 +183,7 @@ namespace MoldeMVC_Core.Controllers
         [AutorizarPermiso(ModulosSistema.Vuelos, AccionesPermiso.Crear)]
         public async Task<IActionResult> Create(int frecuenciaIdSql, DateTime fechaOperacion, string? aeronaveId, string estado)
         {
+            fechaOperacion = Fechas.ParaMongo(fechaOperacion);
             if (!ObjectId.TryParse(aeronaveId, out _)) aeronaveId = null;
             var ruta = await _context.Rutas.Find(r => r.Frecuencias.Any(f => f.IdSql == frecuenciaIdSql)).FirstOrDefaultAsync();
             var frecuencia = ruta?.Frecuencias.First(f => f.IdSql == frecuenciaIdSql);

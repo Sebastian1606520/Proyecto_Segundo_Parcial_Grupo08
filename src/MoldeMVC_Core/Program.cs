@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Authentication.MicrosoftAccount;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Conventions;
 using MongoDB.Driver;
 using MoldeMVC_Core.Data;
@@ -20,7 +19,6 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 // MongoDB: datos de la aerolínea. Los campos de Mongo van en camelCase (idSql, codigoIATA...)
 ConventionRegistry.Register("camelCase", new ConventionPack { new CamelCaseElementNameConvention() }, t => true);
-BsonSerializer.RegisterSerializer(new FechaSerializer());
 
 builder.Services.Configure<MongoDbSettings>(builder.Configuration.GetSection("MongoDb"));
 builder.Services.AddSingleton<IMongoClient>(sp =>
@@ -107,16 +105,6 @@ builder.Services.PostConfigure<CookieAuthenticationOptions>(
         opciones.LoginPath = "/Identity/Account/Login";
         opciones.AccessDeniedPath = "/Identity/Account/AccessDenied";
     });
-
-
-//builder.Services.AddDefaultIdentity<IdentityUser>(options =>
-//{
-//    options.Password.RequiredLength = 8;
-//    options.SignIn.RequireConfirmedAccount = false;
-//    options.User.RequireUniqueEmail = true;
-//})
-//    .AddRoles<IdentityRole>()
-//    .AddEntityFrameworkStores<ApplicationDbContext>();
 
 builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 {

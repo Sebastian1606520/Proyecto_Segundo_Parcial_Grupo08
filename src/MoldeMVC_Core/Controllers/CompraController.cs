@@ -10,6 +10,7 @@ using MoldeMVC_Core.Models;
 using System.Text.RegularExpressions;
 using MoldeMVC_Core.Models.Utilitario;
 using MoldeMVC_Core.Utilitario.Permisos;
+using MoldeMVC_Core.Utilitario.Calculos;
 
 namespace MoldeMVC_Core.Controllers
 {
@@ -220,7 +221,7 @@ namespace MoldeMVC_Core.Controllers
         public async Task<IActionResult> Create(string reservaId, string estado)
         {
             if (!ObjectId.TryParse(reservaId, out _)) return NotFound();
-            var compra = new Compra { ReservaId = reservaId, Estado = estado, FechaCompra = DateTime.Now };
+            var compra = new Compra { ReservaId = reservaId, Estado = estado, FechaCompra = Fechas.Ahora };
 
             // El importe no se escribe a mano: es la suma de los tramos de la reserva
             var reserva = await _context.Reservas.Find(r => r.Id == reservaId).FirstOrDefaultAsync();
@@ -400,10 +401,6 @@ namespace MoldeMVC_Core.Controllers
         // y el otro devuelve false sin registrar un segundo pago.
         private async Task<bool> RegistrarPagoAprobadoAsync(Reserva reserva, string metodo, string marca, string numero, string titular)
         {
-            UpdateResult confirmada = await _context.Reservas.UpdateOneAsync(r => r.Id == reserva.Id && r.Estado == "PENDIENTE",
-                Builders<Reserva>.Update.Set(r => r.Estado, "CONFIRMADA"));
-            if (confirmada.ModifiedCount == 0) return false;
-
             DateTime ahora = DateTime.Now;
             decimal total = reserva.ImporteTotal;
 
