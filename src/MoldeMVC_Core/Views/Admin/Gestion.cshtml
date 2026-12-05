@@ -237,6 +237,17 @@
                             }
                         </div>
                     </div>
+                    @if (ViewBag.EsSuperUsuario)
+                    {
+                        <div class="border-top mt-4 pt-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <span class="small text-secondary">Eliminar la cuenta. No se permite si tiene reservas registradas o si es su propia cuenta.</span>
+                            <form action="@Url.Action("EliminarUsuario", "Admin")" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="userId" value="@ViewBag.UsuarioEditar.Id" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm px-3 fw-semibold">Eliminar cuenta</button>
+                            </form>
+                        </div>
+                    }
                 </div>
             </div>
         }
