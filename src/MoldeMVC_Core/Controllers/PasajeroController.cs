@@ -8,6 +8,7 @@ using MoldeMVC_Core.Data;
 using MoldeMVC_Core.Models;
 using MoldeMVC_Core.Models.Utilitario;
 using MoldeMVC_Core.Utilitario.Permisos;
+using MoldeMVC_Core.Utilitario.Calculos;
 
 namespace MoldeMVC_Core.Controllers
 {
@@ -60,7 +61,7 @@ namespace MoldeMVC_Core.Controllers
         public async Task<IActionResult> Create(string? tipoDocumentoCodigo, string? numeroDocumento, string? nombres, string? apellidos,
                                                 DateTime? fechaNacimiento, string? correo, string? telefono)
         {
-            Pasajero pasajero = new Pasajero { FechaRegistro = DateTime.Now };
+            Pasajero pasajero = new Pasajero { FechaRegistro = Fechas.Ahora };
             AsignarDatos(pasajero, tipoDocumentoCodigo, numeroDocumento, nombres, apellidos, fechaNacimiento, correo, telefono);
 
             string? error = await ValidarAsync(pasajero);
@@ -166,7 +167,7 @@ namespace MoldeMVC_Core.Controllers
             pasajero.NumeroDocumento = numeroDocumento ?? "";
             pasajero.Nombres = nombres ?? "";
             pasajero.Apellidos = apellidos ?? "";
-            pasajero.FechaNacimiento = fechaNacimiento;
+            pasajero.FechaNacimiento = Fechas.ParaMongo(fechaNacimiento);
             pasajero.Correo = correo;
             pasajero.Telefono = telefono;
         }

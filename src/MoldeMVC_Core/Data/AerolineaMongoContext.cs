@@ -76,7 +76,7 @@ namespace MoldeMVC_Core.Data
         public async Task LiberarVencidasAsync()
         {
             var reservasVencidas = await Reservas
-                .Find(r => r.Estado == "PENDIENTE" && r.FechaExpiracion != null && r.FechaExpiracion < DateTime.Now)
+                .Find(r => r.Estado == "PENDIENTE" && r.FechaExpiracion != null && r.FechaExpiracion < DateTime.SpecifyKind(DateTime.Now, DateTimeKind.Utc))
                 .ToListAsync();
             var vencidas = reservasVencidas.Select(r => r.Id).ToList();
             if (vencidas.Count == 0) return;

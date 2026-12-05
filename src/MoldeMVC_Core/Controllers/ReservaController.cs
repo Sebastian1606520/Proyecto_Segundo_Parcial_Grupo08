@@ -9,6 +9,7 @@ using MoldeMVC_Core.Models;
 using Microsoft.AspNetCore.Identity;
 using MoldeMVC_Core.Models.Utilitario;
 using MoldeMVC_Core.Utilitario.Permisos;
+using MoldeMVC_Core.Utilitario.Calculos;
 
 namespace MoldeMVC_Core.Controllers
 {
@@ -257,7 +258,8 @@ namespace MoldeMVC_Core.Controllers
                     p.Id = null;
                     p.IdSql = await _context.SiguienteIdAsync(_context.Pasajeros, x => x.IdSql);
                     p.TipoDocumento.Descripcion = p.TipoDocumento.Codigo == "CEDULA" ? "Cédula de identidad" : "Pasaporte";
-                    p.FechaRegistro = DateTime.Now;
+                    p.FechaRegistro = Fechas.Ahora;
+                    p.FechaNacimiento = Fechas.ParaMongo(p.FechaNacimiento);
                     await _context.Pasajeros.InsertOneAsync(p);
                     ids.Add(p.Id!);
                 }
@@ -341,7 +343,7 @@ namespace MoldeMVC_Core.Controllers
             }
 
             // 2. Vencimiento de la retención
-            var ahora = DateTime.Now;
+            var ahora = Fechas.Ahora;
             DateTime? expiracion = Reserva.CalcularExpiracion(tramos, ahora);
             if (expiracion == null)
             {
@@ -519,6 +521,7 @@ namespace MoldeMVC_Core.Controllers
         [AutorizarPermiso(ModulosSistema.Reservas, AccionesPermiso.Crear)]
         public async Task<IActionResult> Create([Bind("UsuarioId,FechaExpiracion,Estado")] Reserva reserva)
         {
+            reserva.FechaExpiracion = Fechas.ParaMongo(reserva.FechaExpiracion);
             if (string.IsNullOrWhiteSpace(reserva.UsuarioId))
                 ModelState.AddModelError("UsuarioId", "El usuario titular es obligatorio.");
             if (reserva.FechaExpiracion.HasValue && reserva.FechaExpiracion <= DateTime.Now)
@@ -534,7 +537,7 @@ namespace MoldeMVC_Core.Controllers
             {
                 reserva.IdSql = await _context.SiguienteIdAsync(_context.Reservas, x => x.IdSql);
                 reserva.CodigoReserva = "RV" + reserva.IdSql.ToString("D8");
-                reserva.FechaCreacion = DateTime.Now;
+                reserva.FechaCreacion = Fechas.Ahora;
                 await _context.Reservas.InsertOneAsync(reserva);
                 TempData["Exito"] = "Reserva " + reserva.CodigoReserva + " creada.";
                 return RedirectToAction(nameof(Index));
@@ -562,6 +565,7 @@ namespace MoldeMVC_Core.Controllers
         [AutorizarPermiso(ModulosSistema.Reservas, AccionesPermiso.Actualizar)]
         public async Task<IActionResult> Edit(string id, DateTime? fechaExpiracion, string estado)
         {
+            fechaExpiracion = Fechas.ParaMongo(fechaExpiracion);
             if (!ObjectId.TryParse(id, out _)) return NotFound();
             var reserva = await _context.Reservas.Find(r => r.Id == id).FirstOrDefaultAsync();
             if (reserva == null) return NotFound();
@@ -786,7 +790,7 @@ namespace MoldeMVC_Core.Controllers
                         IdSql = await _context.SiguienteIdComprobanteAsync(),
                         Tipo = "NOTA_CREDITO",
                         Numero = "NC-ACAD-" + (notas + 1).ToString("D6"),
-                        FechaEmision = DateTime.Now,
+                        FechaEmision = Fechas.Ahora,
                         Estado = "EMITIDO"
                     });
                 }
