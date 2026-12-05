@@ -124,7 +124,14 @@ namespace MoldeMVC_Core.Controllers
                     FechaRegistro = DateTime.Now,
                     Estado = "COMPLETADO"
                 };
-                await _context.Asignaciones.UpdateOneAsync(x => x.Id == a.Id, Builders<Asignacion>.Update.Set(x => x.CheckIn, checkIn));
+                // Solo si aún no tiene check-in (un segundo envío no registra otro)
+                UpdateResult resultado = await _context.Asignaciones.UpdateOneAsync(x => x.Id == a.Id && x.CheckIn == null,
+                    Builders<Asignacion>.Update.Set(x => x.CheckIn, checkIn));
+                if (resultado.ModifiedCount == 0)
+                {
+                    rechazados.Add(nombre);
+                    continue;
+                }
                 registrados.Add(nombre);
             }
 

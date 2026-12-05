@@ -366,8 +366,13 @@ namespace MoldeMVC_Core.Controllers
             Reserva? reserva = await CrearReservaAsync(titular, tramos, asientos, pasajerosIds, ahora, expiracion.Value);
             if (reserva == null)
             {
-                TempData["Error"] = "No se pudo registrar la reserva. Intente nuevamente.";
-                return RedirectToAction(nameof(Confirmar));
+                string mensaje = _conflictoAsiento
+                    ? "Otro cliente acaba de reservar uno de los asientos elegidos. Elija otros asientos."
+                    : "No se pudo registrar la reserva. Intente nuevamente.";
+                TempData["Error"] = mensaje;
+                return _conflictoAsiento
+                    ? RedirectToAction(nameof(SeleccionAsiento), new { id = tramos[0].Id, pasajeros = pasajerosIds.Count })
+                    : RedirectToAction(nameof(Confirmar));
             }
 
             LimpiarOperacion();
@@ -656,6 +661,9 @@ namespace MoldeMVC_Core.Controllers
             return cliente.Id;
         }
 
+        // true si CrearReservaAsync se deshizo porque otra solicitud ganó el asiento (RF-050)
+        private bool _conflictoAsiento;
+
         // Una asignación por pasajero y por tramo (DP-09), en morado (PENDIENTE).
         // MongoDB sin réplica no tiene transacciones: si fallan los asientos se elimina la reserva.
         private async Task<Reserva?> CrearReservaAsync(string usuarioId, List<Vuelo> tramos,
@@ -695,6 +703,24 @@ namespace MoldeMVC_Core.Controllers
                     }
                 }
                 await _context.Asignaciones.InsertManyAsync(asignaciones);
+
+                // RF-050 (CP-013): si otra solicitud tomó el mismo asiento o el mismo pasajero en ese vuelo
+                // casi al mismo tiempo, se queda la que se guardó primero (menor idSql) y esta se deshace
+                foreach (Asignacion mia in asignaciones)
+                {
+                    bool ganoOtra = await _context.Asignaciones.Find(a => a.VueloId == mia.VueloId
+                            && a.ReservaId != reserva.Id
+                            && (a.NumeroAsiento == mia.NumeroAsiento || a.PasajeroId == mia.PasajeroId)
+                            && (a.Estado == "PENDIENTE" || a.Estado == "CONFIRMADA")
+                            && a.IdSql < mia.IdSql).AnyAsync();
+                    if (ganoOtra)
+                    {
+                        await _context.Asignaciones.DeleteManyAsync(a => a.ReservaId == reserva.Id);
+                        await _context.Reservas.DeleteOneAsync(r => r.Id == reserva.Id);
+                        _conflictoAsiento = true;
+                        return null;
+                    }
+                }
                 return reserva;
             }
             catch (MongoException)
