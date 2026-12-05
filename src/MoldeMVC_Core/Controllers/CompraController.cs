@@ -401,7 +401,11 @@ namespace MoldeMVC_Core.Controllers
         // y el otro devuelve false sin registrar un segundo pago.
         private async Task<bool> RegistrarPagoAprobadoAsync(Reserva reserva, string metodo, string marca, string numero, string titular)
         {
-            DateTime ahora = DateTime.Now;
+            UpdateResult confirmada = await _context.Reservas.UpdateOneAsync(r => r.Id == reserva.Id && r.Estado == "PENDIENTE",
+            Builders<Reserva>.Update.Set(r => r.Estado, "CONFIRMADA"));
+            if (confirmada.ModifiedCount == 0) return false;
+
+            DateTime ahora = Fechas.Ahora;
             decimal total = reserva.ImporteTotal;
 
             // Se reutiliza la compra PENDIENTE si ya existía
