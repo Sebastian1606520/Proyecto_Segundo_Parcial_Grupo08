@@ -10,6 +10,10 @@ namespace MoldeMVC_Core.Models
         [BsonIgnore]
         public Vuelo? Vuelo { get; set; }
 
+        // Comprobante de check-in (pase de abordar académico, MOD-08)
+        public bool TieneCheckIn => CheckIn?.Estado == "COMPLETADO";
+        public string NumeroPase => CheckIn == null ? "" : "PB-" + CheckIn.IdSql.ToString("D6");
+
         // Clase CSS y texto del estado del asiento
         public string ClaseAsiento => Estado == "PENDIENTE" ? "seat-reservado" : (Estado == "CONFIRMADA" ? "seat-ocupado" : "seat-liberado");
         // Resultado de EvaluarCheckIn, cargado por el controlador del check-in

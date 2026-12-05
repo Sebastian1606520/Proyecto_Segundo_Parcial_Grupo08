@@ -338,6 +338,43 @@
             </div>
         </div>
     }
+
+    @* Comprobantes de check-in (MOD-08) *@
+    @if (ViewBag.CheckIns.Count > 0)
+    {
+        <div class="card border shadow-sm rounded-3 mt-4">
+            <div class="card-header bg-light small fw-bold text-uppercase text-dark" style="letter-spacing: 0.5px;">Comprobantes de check-in</div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" style="font-size: 0.9rem;">
+                    <thead class="table-light small text-secondary">
+                        <tr>
+                            <th class="ps-4">N.º de pase</th>
+                            <th>Reserva</th>
+                            <th>Pasajero</th>
+                            <th>Vuelo</th>
+                            <th>Registrado</th>
+                            <th class="text-end pe-4"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (Asignacion a in ViewBag.CheckIns)
+                        {
+                            <tr>
+                                <td class="ps-4 font-monospace fw-semibold">@a.NumeroPase</td>
+                                <td>@ViewBag.ReservasCheckIn[a.ReservaId]</td>
+                                <td>@(ViewBag.NombresCheckIn.ContainsKey(a.PasajeroId) ? ViewBag.NombresCheckIn[a.PasajeroId] : "—")</td>
+                                <td>@(a.Vuelo!.CodigoVuelo) · @a.Vuelo.CodigoOrigen &rarr; @a.Vuelo.CodigoDestino</td>
+                                <td class="small">@(a.CheckIn!.FechaRegistro.ToString("dd/MM/yyyy HH:mm"))</td>
+                                <td class="text-end pe-4">
+                                    <a href="@Url.Action("Pase", "CheckIn", new { id = a.Id })" class="btn btn-outline-dark btn-sm px-3">Ver</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
 </main>
 
 @section Scripts {

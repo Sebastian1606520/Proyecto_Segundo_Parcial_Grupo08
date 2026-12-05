@@ -143,6 +143,29 @@ namespace MoldeMVC_Core.Controllers
             return RedirectToAction(nameof(Index), new { codigo, documento });
         }
 
+        // ===================== Comprobante de check-in (MOD-08) =====================
+
+        // GET: /CheckIn/Pase/{id de la asignación}
+        [HttpGet]
+        public async Task<IActionResult> Pase(string? id)
+        {
+            if (!MongoDB.Bson.ObjectId.TryParse(id, out _)) return NotFound();
+            Asignacion? asignacion = await _context.Asignaciones.Find(a => a.Id == id).FirstOrDefaultAsync();
+            if (asignacion == null || !asignacion.TieneCheckIn) return NotFound();
+
+            Reserva? reserva = await _context.Reservas.Find(r => r.Id == asignacion.ReservaId).FirstOrDefaultAsync();
+            if (reserva == null || !PuedeGestionar(reserva)) return NotFound();
+
+            asignacion.Vuelo = await _context.Vuelos.Find(v => v.Id == asignacion.VueloId).FirstOrDefaultAsync();
+            if (asignacion.Vuelo == null) return NotFound();
+
+            ViewBag.Reserva = reserva;
+            ViewBag.Pasajero = await _context.Pasajeros.Find(p => p.Id == asignacion.PasajeroId).FirstOrDefaultAsync();
+            ViewBag.CodigoAsiento = CodigosAsiento[Math.Clamp(asignacion.NumeroAsiento, 0, 7)];
+            ViewBag.Emisor = await _context.DatosEmisor.Find(_ => true).FirstOrDefaultAsync();
+            return View(asignacion);
+        }
+
         // ===================== Métodos de apoyo =====================
 
         private static string? ValidarFormato(string codigo, string documento)
